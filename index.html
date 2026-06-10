@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Claude Analytics Dashboard</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>📊</text></svg>">
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+
+  <!-- ── Header ──────────────────────────────────────────────────────────── -->
+  <header class="sticky top-0 z-50 border-b" style="background:var(--color-bg-secondary);border-color:var(--color-border);">
+    <div class="mx-auto max-w-[1400px] px-4 py-3 flex items-center justify-between gap-3 flex-wrap">
+
+      <div class="flex items-center gap-3">
+        <div class="flex items-center gap-1.5">
+          <div class="relative w-2.5 h-2.5 shrink-0">
+            <div class="absolute inset-0 rounded-full live-ping" style="background:var(--color-success);opacity:0.45;"></div>
+            <div class="relative rounded-full w-2.5 h-2.5" style="background:var(--color-success);"></div>
+          </div>
+          <span class="text-xs font-semibold tracking-widest" style="color:var(--color-success);">LIVE</span>
+        </div>
+        <div class="w-px h-4" style="background:var(--color-border);"></div>
+        <h1 class="text-sm font-bold tracking-tight" style="color:var(--color-text-primary);">
+          <span style="color:var(--color-accent);">Claude</span> Analytics
+        </h1>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <div class="hidden sm:flex items-center gap-0.5 rounded-lg p-1"
+             style="background:var(--color-bg-card);border:1px solid var(--color-border);">
+          <button class="theme-btn px-2.5 py-1 rounded text-xs font-medium transition-all" data-theme="dark-orange">Dark</button>
+          <button class="theme-btn px-2.5 py-1 rounded text-xs font-medium transition-all" data-theme="dark-blue">Blue</button>
+          <button class="theme-btn px-2.5 py-1 rounded text-xs font-medium transition-all" data-theme="light">Light</button>
+        </div>
+        <label class="upload-btn cursor-pointer flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all border"
+               style="border-color:var(--color-border);color:var(--color-text-secondary);background:var(--color-bg-card);">
+          <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" viewBox="0 0 16 16">
+            <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/>
+            <path d="M7.646 1.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1-.708.708L8.5 2.707V11.5a.5.5 0 0 1-1 0V2.707L5.354 4.854a.5.5 0 1 1-.708-.708l3-3z"/>
+          </svg>
+          <span class="hidden sm:inline">Upload Theme</span>
+          <input type="file" id="theme-file-input" accept=".json" class="hidden">
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <!-- ── Data Source Banner ─────────────────────────────────────────────── -->
+  <div id="source-banner" style="display:none;" class="border-b">
+
+    <!-- Real data state -->
+    <div id="source-real" class="hidden mx-auto max-w-[1400px] px-4 py-2 flex items-center gap-2 flex-wrap">
+      <div class="flex items-center gap-1.5">
+        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" style="color:var(--color-success);" viewBox="0 0 16 16">
+          <path d="M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0z"/>
+        </svg>
+        <span class="text-xs font-semibold" style="color:var(--color-success);">Live Data</span>
+      </div>
+      <span class="text-xs" style="color:var(--color-text-muted);">Reading from</span>
+      <code id="source-info" class="text-xs px-1.5 py-0.5 rounded font-mono"
+            style="background:var(--color-bg-card);color:var(--color-accent);border:1px solid var(--color-border);">~/.claude</code>
+      <span class="text-xs" style="color:var(--color-text-muted);">· refreshes every 30 s</span>
+    </div>
+
+    <!-- Mock/fallback state -->
+    <div id="source-mock" class="hidden mx-auto max-w-[1400px] px-4 py-2 flex items-center gap-2 flex-wrap">
+      <div class="flex items-center gap-1.5">
+        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" style="color:var(--color-warning);" viewBox="0 0 16 16">
+          <path d="M8.982 1.566a1.13 1.13 0 0 0-1.96 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767L8.982 1.566zM8 5c.535 0 .954.462.9.995l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 5.995A.905.905 0 0 1 8 5zm.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/>
+        </svg>
+        <span class="text-xs font-semibold" style="color:var(--color-warning);">Mock Data</span>
+      </div>
+      <span class="text-xs" style="color:var(--color-text-muted);">Could not read</span>
+      <code class="text-xs px-1.5 py-0.5 rounded font-mono"
+            style="background:var(--color-bg-card);color:var(--color-text-secondary);border:1px solid var(--color-border);">~/.claude/projects/</code>
+      <span id="mock-dir-hint" class="text-xs" style="color:var(--color-text-muted);"></span>
+      <button id="setup-guide-btn" class="text-xs px-2.5 py-0.5 rounded font-medium ml-auto border transition-all"
+              style="border-color:var(--color-accent);color:var(--color-accent);background:transparent;">
+        Setup Guide ↗
+      </button>
+    </div>
+  </div>
+
+  <!-- ── Main ────────────────────────────────────────────────────────────── -->
+  <main class="mx-auto max-w-[1400px] px-4 py-5 space-y-5">
+
+    <!-- Date Range + Refresh -->
+    <div class="flex flex-wrap items-center gap-3">
+      <div class="flex items-center gap-2 flex-1 min-w-[120px]">
+        <label class="text-xs font-medium shrink-0" style="color:var(--color-text-secondary);">From</label>
+        <input id="date-from" type="date"
+               class="flex-1 min-w-0 px-3 py-1.5 rounded-lg text-xs border transition-colors focus:outline-none"
+               style="background:var(--color-bg-card);border-color:var(--color-border);color:var(--color-text-primary);">
+      </div>
+      <div class="flex items-center gap-2 flex-1 min-w-[120px]">
+        <label class="text-xs font-medium shrink-0" style="color:var(--color-text-secondary);">To</label>
+        <input id="date-to" type="date"
+               class="flex-1 min-w-0 px-3 py-1.5 rounded-lg text-xs border transition-colors focus:outline-none"
+               style="background:var(--color-bg-card);border-color:var(--color-border);color:var(--color-text-primary);">
+      </div>
+      <button id="refresh-btn"
+              class="flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-semibold transition-all shrink-0"
+              style="background:var(--color-accent);color:#fff;">
+        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" viewBox="0 0 16 16">
+          <path fill-rule="evenodd" d="M8 3a5 5 0 1 0 4.546 2.914.5.5 0 0 1 .908-.417A6 6 0 1 1 8 2v1z"/>
+          <path d="M8 4.466V.534a.25.25 0 0 1 .41-.192l2.36 1.966c.12.1.12.284 0 .384L8.41 4.658A.25.25 0 0 1 8 4.466z"/>
+        </svg>
+        Refresh
+      </button>
+    </div>
+
+    <!-- Metric Cards -->
+    <div id="metrics-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
+
+    <!-- Charts Row -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div class="lg:col-span-2 rounded-xl p-4 border"
+           style="background:var(--color-bg-card);border-color:var(--color-border);">
+        <div class="flex items-start justify-between mb-4">
+          <div>
+            <h2 class="text-sm font-semibold" style="color:var(--color-text-primary);">Token Usage Over Time</h2>
+            <p class="text-xs mt-0.5" style="color:var(--color-text-secondary);">Daily consumption · last 30 days</p>
+          </div>
+          <span class="text-xs px-2 py-0.5 rounded-full font-medium shrink-0"
+                style="background:var(--color-bg-secondary);color:var(--color-accent);">Daily</span>
+        </div>
+        <div class="relative w-full" style="height:220px;">
+          <canvas id="line-chart"></canvas>
+        </div>
+      </div>
+
+      <div class="rounded-xl p-4 border"
+           style="background:var(--color-bg-card);border-color:var(--color-border);">
+        <div class="mb-3">
+          <h2 class="text-sm font-semibold" style="color:var(--color-text-primary);">Project Distribution</h2>
+          <p class="text-xs mt-0.5" style="color:var(--color-text-secondary);">Token usage by project</p>
+        </div>
+        <div class="relative mx-auto" style="height:160px;max-width:160px;">
+          <canvas id="donut-chart"></canvas>
+        </div>
+        <div id="donut-legend" class="mt-3 space-y-1.5"></div>
+      </div>
+    </div>
+
+    <!-- Conversations Table -->
+    <div class="rounded-xl border overflow-hidden"
+         style="background:var(--color-bg-card);border-color:var(--color-border);">
+      <div class="px-4 py-3 border-b flex flex-col sm:flex-row sm:items-center gap-3 justify-between"
+           style="border-color:var(--color-border);">
+        <h2 class="text-sm font-semibold" style="color:var(--color-text-primary);">Conversations</h2>
+        <div id="filter-tabs" class="flex gap-1 flex-wrap">
+          <button class="filter-tab active-tab px-3 py-1 rounded-full text-xs font-medium" data-filter="all">All</button>
+          <button class="filter-tab px-3 py-1 rounded-full text-xs font-medium" data-filter="active">Active</button>
+          <button class="filter-tab px-3 py-1 rounded-full text-xs font-medium" data-filter="recent">Recent</button>
+          <button class="filter-tab px-3 py-1 rounded-full text-xs font-medium" data-filter="inactive">Inactive</button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs" style="min-width:700px;">
+          <thead>
+            <tr style="border-bottom:1px solid var(--color-border);">
+              <th class="text-left px-4 py-2.5 font-medium tracking-wide uppercase text-[10px]" style="color:var(--color-text-muted);">ID</th>
+              <th class="text-left px-4 py-2.5 font-medium tracking-wide uppercase text-[10px]" style="color:var(--color-text-muted);">Project / Title</th>
+              <th class="text-left px-4 py-2.5 font-medium tracking-wide uppercase text-[10px]" style="color:var(--color-text-muted);">Model</th>
+              <th class="text-right px-4 py-2.5 font-medium tracking-wide uppercase text-[10px]" style="color:var(--color-text-muted);">Msgs</th>
+              <th class="text-right px-4 py-2.5 font-medium tracking-wide uppercase text-[10px]" style="color:var(--color-text-muted);">Tokens</th>
+              <th class="text-left px-4 py-2.5 font-medium tracking-wide uppercase text-[10px]" style="color:var(--color-text-muted);">Last Activity</th>
+              <th class="text-left px-4 py-2.5 font-medium tracking-wide uppercase text-[10px]" style="color:var(--color-text-muted);">State</th>
+              <th class="text-left px-4 py-2.5 font-medium tracking-wide uppercase text-[10px]" style="color:var(--color-text-muted);">Status</th>
+            </tr>
+          </thead>
+          <tbody id="conversations-tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="px-4 py-2.5 border-t flex items-center justify-between gap-2"
+           style="border-color:var(--color-border);">
+        <span id="table-count" class="text-xs" style="color:var(--color-text-muted);">Loading…</span>
+        <div class="flex items-center gap-1.5">
+          <div class="w-1.5 h-1.5 rounded-full dot-pulse" style="background:var(--color-accent);"></div>
+          <span id="refresh-interval-label" class="text-xs" style="color:var(--color-text-muted);">Auto-refreshing</span>
+        </div>
+      </div>
+    </div>
+
+    <p class="text-center text-xs pb-4" style="color:var(--color-text-muted);">
+      100% local · no data leaves your machine · built with Vite + Chart.js
+    </p>
+  </main>
+
+  <!-- ── Toast ───────────────────────────────────────────────────────────── -->
+  <div id="toast" class="hidden fixed bottom-5 right-4 z-50 px-4 py-2.5 rounded-lg text-xs font-medium shadow-xl"
+       style="background:var(--color-bg-card);border:1px solid var(--color-border);color:var(--color-text-primary);max-width:300px;"></div>
+
+  <!-- ── Setup Guide Modal ──────────────────────────────────────────────── -->
+  <div id="setup-guide-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4"
+       style="background:rgba(0,0,0,0.7);backdrop-filter:blur(4px);">
+    <div class="w-full max-w-lg rounded-2xl border p-6 space-y-4 overflow-y-auto max-h-[90dvh]"
+         style="background:var(--color-bg-card);border-color:var(--color-border);">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold" style="color:var(--color-text-primary);">Setup Guide — Reading Real Data</h2>
+          <p class="text-xs mt-1" style="color:var(--color-text-secondary);">The dashboard couldn't read <code style="color:var(--color-accent);">~/.claude/projects/</code>. Here's why and how to fix it.</p>
+        </div>
+        <button id="close-guide-btn" class="shrink-0 text-lg leading-none" style="color:var(--color-text-muted);">✕</button>
+      </div>
+
+      <!-- Step 1 -->
+      <div class="rounded-xl p-4 space-y-2 border" style="background:var(--color-bg-secondary);border-color:var(--color-border);">
+        <p class="text-xs font-semibold" style="color:var(--color-accent);">Step 1 — Verify Claude Code has been used</p>
+        <p class="text-xs" style="color:var(--color-text-secondary);">The data directory is only created after you run at least one Claude Code session. Open a terminal and check:</p>
+        <pre class="text-xs p-2 rounded overflow-x-auto" style="background:var(--color-bg-primary);color:var(--color-text-primary);">ls %USERPROFILE%\.claude\projects</pre>
+        <p class="text-xs" style="color:var(--color-text-muted);">If the folder is empty or missing, start a Claude Code session first, then come back and click Refresh.</p>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="rounded-xl p-4 space-y-2 border" style="background:var(--color-bg-secondary);border-color:var(--color-border);">
+        <p class="text-xs font-semibold" style="color:var(--color-accent);">Step 2 — Start the dashboard correctly</p>
+        <p class="text-xs" style="color:var(--color-text-secondary);">The backend reader only works when you start via npm (not by opening index.html directly). Run:</p>
+        <pre class="text-xs p-2 rounded overflow-x-auto" style="background:var(--color-bg-primary);color:var(--color-text-primary);">cd E:\GitHub\claude-code-analytics-dashboard
+npm run dev</pre>
+        <p class="text-xs" style="color:var(--color-text-muted);">Then open http://localhost:3000 in your browser.</p>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="rounded-xl p-4 space-y-2 border" style="background:var(--color-bg-secondary);border-color:var(--color-border);">
+        <p class="text-xs font-semibold" style="color:var(--color-accent);">Step 3 — Windows permissions (rare)</p>
+        <p class="text-xs" style="color:var(--color-text-secondary);">If you see a permission error, run the terminal as the same user who installed Claude Code. No admin rights are needed — Node.js reads your user-space files directly.</p>
+      </div>
+
+      <!-- Privacy note -->
+      <div class="rounded-xl p-3 flex gap-2 border" style="background:rgba(34,197,94,0.06);border-color:rgba(34,197,94,0.2);">
+        <span>🔒</span>
+        <p class="text-xs" style="color:var(--color-text-secondary);">
+          <strong style="color:var(--color-success);">Privacy guarantee:</strong> All file reading happens in the local Vite dev server process. Data is served over loopback (localhost) only. Nothing is uploaded, logged externally, or cached beyond your machine's RAM.
+        </p>
+      </div>
+
+      <button id="close-guide-btn-bottom"
+              onclick="document.getElementById('setup-guide-modal').classList.add('hidden')"
+              class="w-full py-2 rounded-lg text-xs font-semibold"
+              style="background:var(--color-accent);color:#fff;">
+        Got it — Close
+      </button>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

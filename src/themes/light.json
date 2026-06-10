@@ -1,0 +1,25 @@
+{
+  "name": "Light",
+  "id": "light",
+  "colors": {
+    "bgPrimary":    "#f8fafc",
+    "bgSecondary":  "#f1f5f9",
+    "bgCard":       "#ffffff",
+    "bgCardHover":  "#f8fafc",
+    "textPrimary":  "#0f172a",
+    "textSecondary":"#64748b",
+    "textMuted":    "#94a3b8",
+    "accent":       "#8b5cf6",
+    "accentHover":  "#7c3aed",
+    "accentLight":  "#ede9fe",
+    "border":       "#e2e8f0",
+    "borderAccent": "#8b5cf6",
+    "success":      "#16a34a",
+    "warning":      "#d97706",
+    "danger":       "#dc2626",
+    "info":         "#2563eb",
+    "chartColors":  ["#8b5cf6","#3b82f6","#10b981","#f59e0b","#ec4899","#6366f1","#14b8a6","#ef4444"],
+    "chartGrid":    "#e2e8f0",
+    "chartText":    "#94a3b8"
+  }
+}

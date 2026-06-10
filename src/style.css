@@ -1,0 +1,145 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── CSS variable defaults (dark-orange theme) ────────────────────────────── */
+:root {
+  --color-bg-primary:    #09090b;
+  --color-bg-secondary:  #111113;
+  --color-bg-card:       #18181b;
+  --color-bg-card-hover: #27272a;
+  --color-text-primary:  #fafafa;
+  --color-text-secondary:#a1a1aa;
+  --color-text-muted:    #52525b;
+  --color-accent:        #f97316;
+  --color-accent-hover:  #ea580c;
+  --color-accent-light:  #fed7aa;
+  --color-border:        #27272a;
+  --color-border-accent: #f97316;
+  --color-success:       #22c55e;
+  --color-warning:       #eab308;
+  --color-danger:        #ef4444;
+  --color-info:          #3b82f6;
+}
+
+/* ── Base ─────────────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  background: var(--color-bg-primary);
+  color: var(--color-text-primary);
+  -webkit-font-smoothing: antialiased;
+  min-height: 100dvh;
+}
+
+/* Smooth theme transitions */
+body, header, .metric-card, canvas {
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.2s ease;
+}
+
+/* ── Scrollbar ────────────────────────────────────────────────────────────── */
+::-webkit-scrollbar       { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: var(--color-bg-secondary); }
+::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--color-text-muted); }
+
+/* ── Date inputs ──────────────────────────────────────────────────────────── */
+input[type="date"] {
+  color-scheme: dark;
+}
+input[type="date"]::-webkit-calendar-picker-indicator {
+  opacity: 0.5;
+  cursor: pointer;
+  filter: invert(0.6);
+}
+
+/* ── Filter tabs ──────────────────────────────────────────────────────────── */
+.filter-tab {
+  color: var(--color-text-secondary);
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: pointer;
+  line-height: 1;
+}
+.filter-tab:hover { background: var(--color-bg-secondary); color: var(--color-text-primary); }
+.filter-tab.active-tab { background: var(--color-accent); color: #fff; border-color: transparent; }
+
+/* ── Theme buttons ────────────────────────────────────────────────────────── */
+.theme-btn { color: var(--color-text-secondary); background: transparent; cursor: pointer; }
+.theme-btn:hover { background: var(--color-bg-secondary); color: var(--color-text-primary); }
+.theme-btn.active-theme { background: var(--color-accent); color: #fff; }
+
+/* ── Metric cards ─────────────────────────────────────────────────────────── */
+.metric-card {
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  padding: 14px;
+  cursor: default;
+  transition: transform 0.2s ease, border-color 0.2s ease, background 0.3s ease;
+}
+.metric-card:hover { border-color: var(--color-border-accent); transform: translateY(-1px); }
+
+/* ── Value flash on live update ───────────────────────────────────────────── */
+@keyframes flashUpdate {
+  0%   { opacity: 1; }
+  25%  { opacity: 0.35; color: var(--color-accent); }
+  100% { opacity: 1; }
+}
+.value-flash { animation: flashUpdate 0.55s ease; }
+
+/* ── Live ping dot ────────────────────────────────────────────────────────── */
+@keyframes livePing {
+  0%, 100% { opacity: 1;   transform: scale(1);   }
+  50%       { opacity: 0.3; transform: scale(1.8); }
+}
+.live-ping { animation: livePing 2s ease-in-out infinite; }
+
+/* ── Badge ────────────────────────────────────────────────────────────────── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.025em;
+  white-space: nowrap;
+}
+
+/* ── Table rows ───────────────────────────────────────────────────────────── */
+#conversations-tbody tr {
+  border-bottom: 1px solid var(--color-border);
+  transition: background-color 0.12s ease;
+}
+#conversations-tbody tr:hover  { background: var(--color-bg-secondary); }
+#conversations-tbody tr:last-child { border-bottom: none; }
+
+/* ── Upload button ────────────────────────────────────────────────────────── */
+.upload-btn:hover { border-color: var(--color-accent) !important; color: var(--color-accent) !important; }
+
+/* ── Refresh button ───────────────────────────────────────────────────────── */
+#refresh-btn:hover { opacity: 0.85; transform: scale(1.02); }
+#refresh-btn:active { transform: scale(0.98); }
+
+/* ── Toast ────────────────────────────────────────────────────────────────── */
+@keyframes toastIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+#toast { animation: toastIn 0.25s ease; }
+#toast.hidden { display: none; }
+
+/* ── Running badge pulse ──────────────────────────────────────────────────── */
+@keyframes dotPulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.35; }
+}
+.dot-pulse { animation: dotPulse 1.4s ease-in-out infinite; }
+
+/* ── Mobile adjustments ───────────────────────────────────────────────────── */
+@media (max-width: 640px) {
+  .metric-card { padding: 12px; }
+}
