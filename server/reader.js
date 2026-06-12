@@ -94,6 +94,8 @@ function loadActiveSessions() {
 // ── Parse one .jsonl file into a conversation object ─────────────────────────
 function pad2(n) { return String(n).padStart(2, '0') }
 
+const FIVE_HOURS_MS = 5 * 60 * 60 * 1000
+
 function parseConversation(sessionId, records, folderName) {
   let firstTs = null, lastTs = null
   let model   = null, aiTitle = null, cwd = null
@@ -104,6 +106,8 @@ function parseConversation(sessionId, records, folderName) {
   const dailyBreakdown = {}
   // hourly breakdown (local time): { 'YYYY-MM-DDTHH': { tokens } }
   const hourlyBreakdown = {}
+  // messages within the last 5-hour window: [{ ts: ms, tokens: number }]
+  const recentMsgs = []
 
   for (const r of records) {
     const ts = r.timestamp
@@ -131,8 +135,9 @@ function parseConversation(sessionId, records, folderName) {
 
       // Attribute to the day and hour this message was produced (local time)
       if (ts) {
-        const dt  = new Date(ts)
-        const day = `${dt.getFullYear()}-${pad2(dt.getMonth()+1)}-${pad2(dt.getDate())}`
+        const tsMs = new Date(ts).getTime()
+        const dt   = new Date(tsMs)
+        const day  = `${dt.getFullYear()}-${pad2(dt.getMonth()+1)}-${pad2(dt.getDate())}`
         if (!dailyBreakdown[day]) dailyBreakdown[day] = { tokens: 0, input: 0, output: 0 }
         dailyBreakdown[day].tokens += inp + out + cRead
         dailyBreakdown[day].input  += inp + cRead
@@ -141,6 +146,11 @@ function parseConversation(sessionId, records, folderName) {
         const hourKey = `${day}T${pad2(dt.getHours())}`
         if (!hourlyBreakdown[hourKey]) hourlyBreakdown[hourKey] = { tokens: 0 }
         hourlyBreakdown[hourKey].tokens += inp + out + cRead
+
+        // Collect messages within the 5-hour rolling window
+        if (Date.now() - tsMs < FIVE_HOURS_MS) {
+          recentMsgs.push({ ts: tsMs, tokens: inp + out + cRead })
+        }
       }
     }
 
@@ -169,7 +179,8 @@ function parseConversation(sessionId, records, folderName) {
     status:        'success',   // overridden below for running sessions
     cwd:           cwd || '',
     dailyBreakdown,
-    hourlyBreakdown
+    hourlyBreakdown,
+    recentMsgs
   }
 }
 
@@ -275,6 +286,15 @@ export async function loadClaudeData() {
     storageUsed:   +(totalTokens * 0.0000038).toFixed(2)
   }
 
+  // ── 5-hour rolling window usage ─────────────────────────────────────────────
+  const allRecent = conversations.flatMap(c => c.recentMsgs || [])
+  const tokensLast5h  = allRecent.reduce((s, m) => s + m.tokens, 0)
+  const oldestInWindow = allRecent.length > 0 ? Math.min(...allRecent.map(m => m.ts)) : null
+  const windowResetMs  = oldestInWindow ? oldestInWindow + FIVE_HOURS_MS : null
+
+  // Remove recentMsgs from conversation objects before sending to client
+  conversations.forEach(c => { delete c.recentMsgs })
+
   return {
     source:      'real',
     dataDir:     CLAUDE_DIR,
@@ -283,6 +303,8 @@ export async function loadClaudeData() {
     dailyTokens,
     todayHourly,
     yesterdayHourly,
-    projectDistribution
+    projectDistribution,
+    tokensLast5h,
+    windowResetMs
   }
 }

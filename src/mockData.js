@@ -109,6 +109,9 @@ export function generateMockData() {
   const sessionsThisMonth = dailyTokens.filter(d => new Date(d.date) >= monthStart).reduce((s, d) => s + d.conversations, 0)
   const sessionsThisWeek  = dailyTokens.filter(d => new Date(d.date) >= weekStart).reduce((s, d) => s + d.conversations, 0)
 
+  const tokensLast5h = rnd(8_000, 120_000)
+  const windowResetMs = Date.now() + rnd(10 * 60 * 1000, 4 * 60 * 60 * 1000)
+
   return {
     metrics: {
       totalConversations,
@@ -122,7 +125,9 @@ export function generateMockData() {
     dailyTokens,
     todayHourly,
     yesterdayHourly,
-    projectDistribution: calcProjectDistribution(conversations)
+    projectDistribution: calcProjectDistribution(conversations),
+    tokensLast5h,
+    windowResetMs
   }
 }
 
@@ -136,5 +141,6 @@ export function liveUpdate(data) {
   if (data.dailyTokens.length > 0) {
     data.dailyTokens[data.dailyTokens.length - 1].tokens += rnd(0, 900)
   }
+  if (data.tokensLast5h != null) data.tokensLast5h += rnd(0, 2_000)
   return data
 }

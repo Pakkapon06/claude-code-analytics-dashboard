@@ -1,12 +1,11 @@
 import darkOrange from './themes/dark-orange.json'
-import darkBlue   from './themes/dark-blue.json'
 import light      from './themes/light.json'
 import dracula    from './themes/dracula.json'
 import glass      from './themes/glass.json'
 
 // NOTE: 'glass' stays registered so saved selections still resolve, but its
 // switcher button is temporarily hidden in index.html during the redesign.
-const BUILT_IN = { 'dark-orange': darkOrange, 'dark-blue': darkBlue, 'light': light, 'dracula': dracula, 'glass': glass }
+const BUILT_IN = { 'dark-orange': darkOrange, 'light': light, 'dracula': dracula, 'glass': glass }
 const KEY_ID     = 'cad-theme-id'
 const KEY_CUSTOM = 'cad-theme-custom'
 

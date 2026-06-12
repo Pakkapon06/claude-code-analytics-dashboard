@@ -33,17 +33,20 @@
       </div>
 
       <div class="flex items-center gap-2">
-        <div class="hidden sm:flex tab-group">
-          <button class="theme-btn px-2.5 py-1 text-xs font-medium" data-theme="dark-orange">Dark</button>
-          <button class="theme-btn px-2.5 py-1 text-xs font-medium" data-theme="dark-blue">Blue</button>
-          <button class="theme-btn px-2.5 py-1 text-xs font-medium" data-theme="light">Light</button>
-          <button class="theme-btn px-2.5 py-1 text-xs font-medium" data-theme="dracula">Dracula</button>
-          <!-- Glass theme temporarily disabled pending redesign; the theme is still
-               registered in themeManager.js so saved selections keep working.
-          <button class="theme-btn px-2.5 py-1 text-xs font-medium" data-theme="glass" title="iOS Liquid Glass — best on mobile">Glass</button>
-          -->
-          <button id="theme-guide-btn" type="button" class="theme-btn px-2.5 py-1 text-xs font-medium" title="How to upload a custom theme">?</button>
+        <!-- Theme dropdown (HeroUI style) -->
+        <div id="theme-dd" class="theme-dd relative">
+          <button id="theme-dd-trigger" type="button"
+                  class="hero-btn hero-btn-bordered px-3 py-1.5 text-xs font-medium gap-2"
+                  aria-haspopup="menu" aria-expanded="false">
+            <span id="theme-dd-swatch" class="theme-dd-swatch"></span>
+            <span id="theme-dd-label">Dark</span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor" class="hi theme-dd-chevron" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/></svg>
+          </button>
+          <div id="theme-dd-menu" class="theme-dd-menu hero-card" role="menu"></div>
         </div>
+        <button id="theme-guide-btn" type="button"
+                class="hero-btn hero-btn-bordered px-2.5 py-1.5 text-xs font-medium"
+                title="How to upload a custom theme" aria-label="Custom theme guide">?</button>
         <label class="upload-btn hero-btn hero-btn-bordered cursor-pointer px-3 py-1.5 text-xs">
           <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="hi" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5"/></svg>
           <span class="hidden sm:inline">Upload Theme</span>
@@ -135,6 +138,62 @@
 
     <!-- Metric Cards -->
     <div id="metrics-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
+
+    <!-- Plan Usage Widget -->
+    <div id="plan-widget" class="hero-card p-4">
+      <div class="flex items-center justify-between mb-3 flex-wrap gap-2">
+        <div class="flex items-center gap-2">
+          <span class="metric-icon" style="width:26px;height:26px;border-radius:7px;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" class="hi" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09ZM18.259 8.715 18 9.75l-.259-1.035a3.375 3.375 0 0 0-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 0 0 2.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 0 0 2.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 0 0-2.456 2.456Z"/></svg>
+          </span>
+          <h2 class="text-sm font-semibold" style="color:var(--color-text-primary);">Plan Usage</h2>
+          <p id="plan-window-sub" class="text-[10px]" style="color:var(--color-text-muted);">Session · 5h window</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <!-- Time window tabs -->
+          <div class="tab-group">
+            <button class="plan-win-btn filter-tab px-2.5 py-1 text-[11px] font-medium" data-window="5h">5h</button>
+            <button class="plan-win-btn filter-tab px-2.5 py-1 text-[11px] font-medium" data-window="24h">24h</button>
+            <button class="plan-win-btn filter-tab px-2.5 py-1 text-[11px] font-medium" data-window="7d">7d</button>
+            <button class="plan-win-btn filter-tab px-2.5 py-1 text-[11px] font-medium" data-window="30d">30d</button>
+          </div>
+          <button id="plan-picker-btn" class="hero-btn hero-btn-bordered px-3 py-1.5 text-xs font-semibold gap-1.5">
+            <span id="plan-label-display">Pro</span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor" class="hi" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4 mb-3">
+        <div>
+          <p class="text-[10px] uppercase tracking-wide font-medium mb-1" style="color:var(--color-text-muted);">Tokens Used</p>
+          <p id="plan-used" class="text-lg font-bold tabular-nums leading-none" style="color:var(--color-text-primary);">—</p>
+        </div>
+        <!-- TEMP: "Remaining" hidden pending fix of remaining-tokens calculation
+        <div>
+          <p class="text-[10px] uppercase tracking-wide font-medium mb-1" style="color:var(--color-text-muted);">Remaining</p>
+          <p id="plan-left" class="text-lg font-bold tabular-nums leading-none" style="color:var(--color-success);">—</p>
+        </div>
+        -->
+        <div>
+          <p class="text-[10px] uppercase tracking-wide font-medium mb-1" style="color:var(--color-text-muted);">Reset In</p>
+          <p id="plan-reset" class="text-lg font-bold tabular-nums leading-none font-mono" style="color:var(--color-accent);">—</p>
+        </div>
+      </div>
+
+      <!-- TEMP: progress bar + percentage hidden pending fix of remaining-tokens calculation
+      <div class="rounded-full overflow-hidden mb-1.5" style="height:6px;background:var(--color-bg-secondary);">
+        <div id="plan-bar" class="h-full rounded-full transition-all duration-700" style="width:0%;background:var(--color-success);"></div>
+      </div>
+      <div class="flex items-center justify-between">
+        <span id="plan-pct" class="text-[10px] font-medium tabular-nums" style="color:var(--color-text-muted);">0%</span>
+        <span id="plan-limit-label" class="text-[10px]" style="color:var(--color-text-muted);">— limit</span>
+      </div>
+      -->
+      <div class="flex items-center justify-end">
+        <span id="plan-limit-label" class="text-[10px]" style="color:var(--color-text-muted);">— limit</span>
+      </div>
+    </div>
 
     <!-- Charts Row -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
@@ -240,7 +299,7 @@
       <div class="rounded-xl p-4 space-y-2 border" style="background:var(--color-bg-secondary);border-color:var(--color-border);">
         <p class="text-xs font-semibold" style="color:var(--color-accent);">Step 2 — Start the dashboard correctly</p>
         <p class="text-xs" style="color:var(--color-text-secondary);">The backend reader only works when you start via npm (not by opening index.html directly). Run:</p>
-        <pre class="text-xs p-2 rounded overflow-x-auto" style="background:var(--color-bg-primary);color:var(--color-text-primary);">cd E:\GitHub\claude-code-analytics-dashboard
+        <pre class="text-xs p-2 rounded overflow-x-auto" style="background:var(--color-bg-primary);color:var(--color-text-primary);">cd claude-code-analytics-dashboard
 npm run dev</pre>
         <p class="text-xs" style="color:var(--color-text-muted);">Then open http://localhost:3000 in your browser.</p>
       </div>
@@ -333,6 +392,50 @@ npm run dev</pre>
               class="hero-btn hero-btn-primary w-full py-2.5 text-xs font-semibold">
         Got it — Close
       </button>
+    </div>
+  </div>
+
+  <!-- ── Metric Detail Modal ───────────────────────────────────────────── -->
+  <div id="metric-detail-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4"
+       style="background:rgba(0,0,0,0.72);backdrop-filter:blur(5px);">
+    <div class="modal-card hero-card w-full max-w-lg p-5 space-y-4 overflow-y-auto max-h-[85dvh]">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h2 id="metric-detail-title" class="text-sm font-bold" style="color:var(--color-text-primary);">—</h2>
+          <p id="metric-detail-sub" class="text-xs mt-0.5" style="color:var(--color-text-secondary);"></p>
+        </div>
+        <button id="close-metric-detail-btn" class="hero-btn shrink-0 p-1 rounded-lg" style="color:var(--color-text-muted);" aria-label="Close">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" class="hi" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="metric-detail-body" class="space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- ── Plan Picker Modal ─────────────────────────────────────────────── -->
+  <div id="plan-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4"
+       style="background:rgba(0,0,0,0.7);backdrop-filter:blur(4px);">
+    <div class="modal-card hero-card w-full max-w-sm p-5 space-y-4">
+      <div class="flex items-center justify-between gap-3">
+        <h2 class="text-sm font-bold" style="color:var(--color-text-primary);">Select Your Plan</h2>
+        <button id="close-plan-modal-btn" class="hero-btn shrink-0 p-1 rounded-lg" style="color:var(--color-text-muted);" aria-label="Close">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" class="hi" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div id="plan-options" class="grid grid-cols-2 gap-2"></div>
+
+      <div id="custom-limit-row" class="hidden space-y-1.5">
+        <label class="text-xs font-medium" style="color:var(--color-text-secondary);">Custom token limit per 5h</label>
+        <input id="custom-limit-input" type="number" min="1000" step="1000"
+               class="w-full px-3 py-2 rounded-lg text-xs font-mono border outline-none"
+               style="background:var(--color-bg-secondary);color:var(--color-text-primary);border-color:var(--color-border);"
+               placeholder="e.g. 100000">
+      </div>
+
+      <p class="text-[10px]" style="color:var(--color-text-muted);">Limits are approximate. Claude does not publicly disclose exact token quotas — adjust to match your observed usage.</p>
+
+      <button id="save-plan-btn" class="hero-btn hero-btn-primary w-full py-2 text-xs font-semibold">Save</button>
     </div>
   </div>
 

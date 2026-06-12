@@ -86,7 +86,7 @@ input[type="date"]::-webkit-calendar-picker-indicator { opacity: 0.5; cursor: po
   border-radius: var(--radius-large);
   box-shadow: var(--hero-shadow-sm);
   padding: 16px;
-  cursor: default;
+  cursor: pointer;
   transition: transform 0.25s var(--hero-ease), border-color 0.25s var(--hero-ease),
               box-shadow 0.25s var(--hero-ease), background 0.3s var(--hero-ease);
 }
@@ -200,6 +200,60 @@ input[type="date"]::-webkit-calendar-picker-indicator { opacity: 0.5; cursor: po
   color: #fff;
   box-shadow: var(--hero-shadow-sm);
 }
+
+/* ══ Hero UI — Theme dropdown ══════════════════════════════════════════════ */
+.theme-dd-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+  flex-shrink: 0;
+  background: var(--color-accent);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18);
+}
+.theme-dd-chevron { transition: transform 0.2s var(--hero-ease); opacity: 0.7; }
+.theme-dd-trigger-open .theme-dd-chevron { transform: rotate(180deg); }
+
+.theme-dd-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 184px;
+  padding: 6px;
+  z-index: 9999;
+  opacity: 0;
+  transform: translateY(-6px) scale(0.97);
+  transform-origin: top right;
+  pointer-events: none;
+  transition: opacity 0.18s var(--hero-ease), transform 0.18s var(--hero-ease);
+}
+.theme-dd-menu.open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.theme-dd-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 7px 9px;
+  border: none;
+  background: transparent;
+  border-radius: var(--radius-small);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  text-align: left;
+  transition: background 0.15s var(--hero-ease), color 0.15s var(--hero-ease);
+}
+.theme-dd-item:hover { background: var(--color-bg-secondary); color: var(--color-text-primary); }
+.theme-dd-item.active { color: var(--color-accent); font-weight: 600; }
+.theme-dd-item .theme-dd-name { flex: 1; }
+.theme-dd-item .theme-dd-check { opacity: 0; flex-shrink: 0; }
+.theme-dd-item.active .theme-dd-check { opacity: 1; }
 
 /* ══ Hero UI — Chip / Badge ════════════════════════════════════════════════ */
 .badge {

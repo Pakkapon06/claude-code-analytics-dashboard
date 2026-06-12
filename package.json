@@ -3,6 +3,28 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
+  "description": "A local-first analytics dashboard for Claude Code usage — visualizes token consumption, plan limits, sessions and projects by reading ~/.claude on your own machine.",
+  "keywords": [
+    "claude",
+    "claude-code",
+    "analytics",
+    "dashboard",
+    "token-usage",
+    "vite"
+  ],
+  "homepage": "https://github.com/Pakkapon06/claude-code-analytics-dashboard#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Pakkapon06/claude-code-analytics-dashboard.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Pakkapon06/claude-code-analytics-dashboard/issues"
+  },
+  "author": "Pakkapon06",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
     "dev": "vite",
     "dev:network": "vite --host",
