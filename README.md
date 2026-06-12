@@ -88,6 +88,38 @@ Then open **http://localhost:3000**.
 
 To use a different port: `PORT=5000 npm run dev`.
 
+### 📱 Open it on your phone (same Wi-Fi)
+
+The dashboard layout is fully responsive, so it looks great on a phone. Because the data lives on your computer (in `~/.claude`), your computer stays the "server" and your phone is just a remote screen on the same network.
+
+1. **Start with network access** instead of the normal dev command:
+
+   ```bash
+   npm run dev:network
+   ```
+
+   This runs Vite with `--host`, which exposes the dashboard to other devices on your local network. After it starts, Vite prints something like:
+
+   ```
+   ➜  Local:   http://localhost:3000/
+   ➜  Network: http://192.168.1.42:3000/   ← use this one on your phone
+   ```
+
+2. **Make sure your phone and computer are on the same Wi-Fi** (same router/network).
+
+3. **On your phone's browser, open the `Network` URL** Vite printed — e.g. `http://192.168.1.42:3000`.
+
+4. *(Optional)* **Add it to your home screen** for an app-like experience — in Safari tap **Share → Add to Home Screen**, or in Chrome tap **⋮ → Add to Home screen**.
+
+> 💡 **Can't find the Network URL?** Look up your computer's local IP manually and use `http://<that-ip>:3000`:
+> - **Windows:** run `ipconfig` and read the **IPv4 Address** (usually starts with `192.168.` or `10.`).
+> - **macOS:** run `ipconfig getifaddr en0` (Wi-Fi).
+> - **Linux:** run `hostname -I` and use the first address.
+
+> 🔥 **Phone can't connect?** It's almost always a firewall. On Windows the first time you run `dev:network`, allow Node.js through **Windows Defender Firewall** when prompted (or allow it for **Private networks**). Also confirm both devices are on the same network — guest Wi-Fi or "client isolation" on some routers blocks device-to-device traffic.
+
+> 🔒 **Privacy note:** `dev:network` only exposes the dashboard to devices on **your local network** — it is *not* on the public internet. Don't run it on untrusted/public Wi-Fi, since anyone on the same network could reach `http://<your-ip>:3000`.
+
 ## Usage
 
 - **Switch themes** — use the theme dropdown in the header (Dark / Light / Dracula), or **Upload Theme** for a custom JSON theme.
