@@ -37,7 +37,12 @@
           <button class="theme-btn px-2.5 py-1 text-xs font-medium" data-theme="dark-orange">Dark</button>
           <button class="theme-btn px-2.5 py-1 text-xs font-medium" data-theme="dark-blue">Blue</button>
           <button class="theme-btn px-2.5 py-1 text-xs font-medium" data-theme="light">Light</button>
+          <button class="theme-btn px-2.5 py-1 text-xs font-medium" data-theme="dracula">Dracula</button>
+          <!-- Glass theme temporarily disabled pending redesign; the theme is still
+               registered in themeManager.js so saved selections keep working.
           <button class="theme-btn px-2.5 py-1 text-xs font-medium" data-theme="glass" title="iOS Liquid Glass — best on mobile">Glass</button>
+          -->
+          <button id="theme-guide-btn" type="button" class="theme-btn px-2.5 py-1 text-xs font-medium" title="How to upload a custom theme">?</button>
         </div>
         <label class="upload-btn hero-btn hero-btn-bordered cursor-pointer px-3 py-1.5 text-xs">
           <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="hi" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5"/></svg>
@@ -234,6 +239,75 @@ npm run dev</pre>
 
       <button id="close-guide-btn-bottom"
               onclick="document.getElementById('setup-guide-modal').classList.add('hidden')"
+              class="hero-btn hero-btn-primary w-full py-2.5 text-xs font-semibold">
+        Got it — Close
+      </button>
+    </div>
+  </div>
+
+  <!-- ── Theme Upload Guide Modal ───────────────────────────────────────── -->
+  <div id="theme-guide-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4"
+       style="background:rgba(0,0,0,0.7);backdrop-filter:blur(4px);">
+    <div class="modal-card hero-card w-full max-w-lg p-6 space-y-4 overflow-y-auto max-h-[90dvh]">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold" style="color:var(--color-text-primary);">Custom Theme Guide</h2>
+          <p class="text-xs mt-1" style="color:var(--color-text-secondary);">Upload a <code style="color:var(--color-accent);">.json</code> file to theme the dashboard. Here's the format.</p>
+        </div>
+        <button id="close-theme-guide-btn" class="hero-btn shrink-0 p-1 rounded-lg" style="color:var(--color-text-muted);" aria-label="Close">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" class="hi" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- How to upload -->
+      <div class="rounded-xl p-4 space-y-2 border" style="background:var(--color-bg-secondary);border-color:var(--color-border);">
+        <p class="text-xs font-semibold" style="color:var(--color-accent);">How to upload</p>
+        <p class="text-xs" style="color:var(--color-text-secondary);">Click <strong style="color:var(--color-text-primary);">Upload Theme</strong> in the header and pick a <code style="color:var(--color-accent);">.json</code> file. It's applied instantly and remembered (saved in your browser's localStorage) until you switch themes or clear site data. Nothing leaves your machine.</p>
+      </div>
+
+      <!-- Required format -->
+      <div class="rounded-xl p-4 space-y-2 border" style="background:var(--color-bg-secondary);border-color:var(--color-border);">
+        <p class="text-xs font-semibold" style="color:var(--color-accent);">JSON format</p>
+        <p class="text-xs" style="color:var(--color-text-secondary);">Two top-level fields are required: <code style="color:var(--color-accent);">name</code> and <code style="color:var(--color-accent);">colors</code>. Any color you omit falls back to the Dark theme's value, so partial themes are fine.</p>
+        <pre class="text-xs p-2 rounded overflow-x-auto" style="background:var(--color-bg-primary);color:var(--color-text-primary);">{
+  "name": "My Theme",
+  "colors": {
+    "bgPrimary":     "#09090b",
+    "bgSecondary":   "#111113",
+    "bgCard":        "#18181b",
+    "bgCardHover":   "#27272a",
+    "textPrimary":   "#fafafa",
+    "textSecondary": "#a1a1aa",
+    "textMuted":     "#52525b",
+    "accent":        "#f97316",
+    "accentHover":   "#ea580c",
+    "accentLight":   "#fed7aa",
+    "border":        "#27272a",
+    "borderAccent":  "#f97316",
+    "success":       "#22c55e",
+    "warning":       "#eab308",
+    "danger":        "#ef4444",
+    "info":          "#3b82f6",
+    "chartColors":   ["#f97316","#3b82f6","#a855f7","#22c55e"],
+    "chartGrid":     "#27272a",
+    "chartText":     "#71717a"
+  }
+}</pre>
+      </div>
+
+      <!-- Field notes -->
+      <div class="rounded-xl p-4 space-y-1 border" style="background:var(--color-bg-secondary);border-color:var(--color-border);">
+        <p class="text-xs font-semibold" style="color:var(--color-accent);">Field notes</p>
+        <ul class="text-xs space-y-1" style="color:var(--color-text-secondary);">
+          <li><code style="color:var(--color-accent);">accent</code> drives buttons, links and the active highlight.</li>
+          <li><code style="color:var(--color-accent);">chartColors</code> is an array — one color per series in the charts.</li>
+          <li><code style="color:var(--color-accent);">success</code> / <code style="color:var(--color-accent);">warning</code> / <code style="color:var(--color-accent);">danger</code> / <code style="color:var(--color-accent);">info</code> are used by status badges and banners.</li>
+          <li>All values are any valid CSS color (hex, <code style="color:var(--color-accent);">rgb()</code>, <code style="color:var(--color-accent);">rgba()</code>).</li>
+        </ul>
+      </div>
+
+      <button id="close-theme-guide-btn-bottom"
+              onclick="document.getElementById('theme-guide-modal').classList.add('hidden')"
               class="hero-btn hero-btn-primary w-full py-2.5 text-xs font-semibold">
         Got it — Close
       </button>

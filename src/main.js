@@ -251,7 +251,7 @@ function markActiveTheme(id) {
 }
 
 function setupThemeControls() {
-  document.querySelectorAll('.theme-btn').forEach(btn => {
+  document.querySelectorAll('.theme-btn[data-theme]').forEach(btn => {
     btn.addEventListener('click', () => {
       tm.setTheme(btn.dataset.theme)
       markActiveTheme(btn.dataset.theme)
@@ -326,6 +326,17 @@ function setupGuideModal() {
     document.getElementById('setup-guide-modal')?.classList.add('hidden')
   })
   document.getElementById('setup-guide-modal')?.addEventListener('click', e => {
+    if (e.target === e.currentTarget) e.currentTarget.classList.add('hidden')
+  })
+
+  // Custom-theme upload guide
+  document.getElementById('theme-guide-btn')?.addEventListener('click', () => {
+    document.getElementById('theme-guide-modal')?.classList.remove('hidden')
+  })
+  document.getElementById('close-theme-guide-btn')?.addEventListener('click', () => {
+    document.getElementById('theme-guide-modal')?.classList.add('hidden')
+  })
+  document.getElementById('theme-guide-modal')?.addEventListener('click', e => {
     if (e.target === e.currentTarget) e.currentTarget.classList.add('hidden')
   })
 }
