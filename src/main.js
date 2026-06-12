@@ -4,12 +4,17 @@ import { liveUpdate } from './mockData.js'
 import { ThemeManager } from './themeManager.js'
 import { icon } from './icons.js'
 import { initLineChart, initDonutChart, updateLineChart, updateDonutChart, reinitCharts } from './charts.js'
+import { DatePicker, toISO, fromISO } from './datePicker.js'
 
 const { fetchData, refreshData, SOURCE_REAL, SOURCE_MOCK } = DS
 
 // ── State ─────────────────────────────────────────────────────────────────────
 let appData       = null
 let currentFilter = 'all'
+let dateRange     = { from: null, to: null }
+let activePreset  = '1m'
+let dpFrom        = null
+let dpTo          = null
 const tm          = new ThemeManager()
 let liveTimer     = null
 
@@ -154,9 +159,43 @@ function statusStyle(status) {
   }
 }
 
+const CHART_META = {
+  today:     { title: 'Token Usage — Today',     sub: 'Hourly consumption · today' },
+  yesterday: { title: 'Token Usage — Yesterday', sub: 'Hourly consumption · yesterday' },
+  '7d':      { title: 'Token Usage — 7 Days',    sub: 'Daily consumption · last 7 days' },
+  '1m':      { title: 'Token Usage — 1 Month',   sub: 'Daily consumption · last 30 days' },
+  '3m':      { title: 'Token Usage — 3 Months',  sub: 'Daily consumption · last 3 months' },
+  all:       { title: 'Token Usage — All Time',  sub: 'Daily consumption · all time' },
+}
+
+function updateChartMeta(preset) {
+  const meta = CHART_META[preset] || { title: 'Token Usage Over Time', sub: 'Daily consumption · custom range' }
+  const titleEl = document.getElementById('chart-title')
+  const subEl   = document.getElementById('chart-subtitle')
+  if (titleEl) titleEl.textContent = meta.title
+  if (subEl)   subEl.textContent   = meta.sub
+}
+
+function filteredDailyTokens() {
+  if (activePreset === 'today')     return appData.todayHourly     || []
+  if (activePreset === 'yesterday') return appData.yesterdayHourly || []
+  if (!dateRange.from && !dateRange.to) return appData.dailyTokens
+  return appData.dailyTokens.filter(d => {
+    if (dateRange.from && d.date < dateRange.from) return false
+    if (dateRange.to   && d.date > dateRange.to)   return false
+    return true
+  })
+}
+
 function filteredConvs() {
-  if (currentFilter === 'all') return appData.conversations
-  return appData.conversations.filter(c => c.state === currentFilter)
+  let convs = appData.conversations
+  if (currentFilter !== 'all') convs = convs.filter(c => c.state === currentFilter)
+  if (dateRange.from || dateRange.to) {
+    const from = dateRange.from ? fromISO(dateRange.from).getTime() : 0
+    const to   = dateRange.to   ? fromISO(dateRange.to).getTime() + 86_399_999 : Infinity
+    convs = convs.filter(c => c.lastActivity >= from && c.lastActivity <= to)
+  }
+  return convs
 }
 
 function renderTable() {
@@ -210,29 +249,114 @@ function renderTable() {
 function setupFilterTabs() {
   document.getElementById('filter-tabs')?.addEventListener('click', e => {
     const btn = e.target.closest('.filter-tab')
-    if (!btn) return
-    document.querySelectorAll('.filter-tab').forEach(b => b.classList.remove('active-tab'))
+    if (!btn || !btn.dataset.filter) return
+    document.querySelectorAll('#filter-tabs .filter-tab').forEach(b => b.classList.remove('active-tab'))
     btn.classList.add('active-tab')
     currentFilter = btn.dataset.filter
     renderTable()
   })
 }
 
-// ── Date filter ───────────────────────────────────────────────────────────────
+// ── Date range helpers ────────────────────────────────────────────────────────
+function presetRange(key) {
+  const today = new Date()
+  const todayISO = toISO(today)
+  switch (key) {
+    case 'today':     return { from: todayISO, to: todayISO }
+    case 'yesterday': {
+      const y = new Date(today); y.setDate(y.getDate() - 1)
+      const yISO = toISO(y)
+      return { from: yISO, to: yISO }
+    }
+    case '7d': {
+      const d = new Date(today); d.setDate(d.getDate() - 6)
+      return { from: toISO(d), to: todayISO }
+    }
+    case '1m': {
+      const d = new Date(today); d.setMonth(d.getMonth() - 1)
+      return { from: toISO(d), to: todayISO }
+    }
+    case '3m': {
+      const d = new Date(today); d.setMonth(d.getMonth() - 3)
+      return { from: toISO(d), to: todayISO }
+    }
+    case 'all': return { from: '2020-01-01', to: todayISO }
+    default:    return { from: null, to: null }
+  }
+}
+
+function moveLampIndicator(preset) {
+  const bar       = document.getElementById('time-range-bar')
+  const indicator = document.getElementById('time-range-indicator')
+  if (!bar || !indicator) return
+
+  bar.querySelectorAll('.trw-btn').forEach(b => b.classList.remove('trw-active'))
+
+  if (!preset) {
+    indicator.style.opacity = '0'
+    return
+  }
+  const btn = bar.querySelector(`[data-range="${preset}"]`)
+  // Button may be hidden on mobile (e.g. "3 Months"); don't position if invisible
+  if (!btn || btn.offsetWidth === 0) { indicator.style.opacity = '0'; return }
+
+  btn.classList.add('trw-active')
+  indicator.style.opacity = '1'
+  indicator.style.left  = btn.offsetLeft + 'px'
+  indicator.style.width = btn.offsetWidth + 'px'
+}
+
+function applyDateRange(from, to, preset = null) {
+  dateRange    = { from, to }
+  activePreset = preset
+
+  moveLampIndicator(preset)
+  if (dpFrom) dpFrom.setValue(from || toISO(new Date()))
+  if (dpTo)   dpTo.setValue(to   || toISO(new Date()))
+
+  updateChartMeta(preset)
+  renderTable()
+  updateLineChart(filteredDailyTokens(), tm.getColors())
+}
+
+// ── Date filter setup ─────────────────────────────────────────────────────────
 function setupDateFilter() {
-  const now  = new Date()
-  const from = new Date(now); from.setDate(from.getDate() - 30)
-  const toEl   = document.getElementById('date-to')
-  const fromEl = document.getElementById('date-from')
-  if (toEl)   toEl.value   = now.toISOString().slice(0, 10)
-  if (fromEl) fromEl.value = from.toISOString().slice(0, 10)
+  const { from: initFrom, to: initTo } = presetRange('1m')
+  dateRange = { from: initFrom, to: initTo }
 
+  dpFrom = new DatePicker({
+    trigger:    document.getElementById('dp-from-trigger'),
+    label:      document.getElementById('dp-from-label'),
+    initialISO: initFrom,
+    onSelect: iso => {
+      if (iso > dpTo.getISO()) { toast('⚠️ "From" must be before "To"'); dpFrom.setValue(dateRange.from); return }
+      applyDateRange(iso, dpTo.getISO(), null)
+    }
+  })
+  dpTo = new DatePicker({
+    trigger:    document.getElementById('dp-to-trigger'),
+    label:      document.getElementById('dp-to-label'),
+    initialISO: initTo,
+    onSelect: iso => {
+      if (iso < dpFrom.getISO()) { toast('⚠️ "To" must be after "From"'); dpTo.setValue(dateRange.to); return }
+      applyDateRange(dpFrom.getISO(), iso, null)
+    }
+  })
+
+  // Preset buttons
+  document.querySelectorAll('.time-preset').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const { from, to } = presetRange(btn.dataset.range)
+      applyDateRange(from, to, btn.dataset.range)
+    })
+  })
+
+  // Position indicator once layout is settled
+  setTimeout(() => moveLampIndicator(activePreset), 0)
+
+  // Refresh button
   const refreshLabel = () => `${icon('arrow-path', { size: 15 })} Refresh`
-
   document.getElementById('refresh-btn')?.addEventListener('click', async () => {
-    const f = fromEl?.value, t = toEl?.value
-    if (f && t && f > t) { toast('⚠️ "From" must be before "To"'); return }
-
     const btn = document.getElementById('refresh-btn')
     btn.innerHTML = `${icon('arrow-path', { size: 15, cls: 'spin' })} Refreshing…`
     appData = await refreshData(appData)
@@ -255,7 +379,7 @@ function setupThemeControls() {
     btn.addEventListener('click', () => {
       tm.setTheme(btn.dataset.theme)
       markActiveTheme(btn.dataset.theme)
-      reinitCharts(appData.dailyTokens, appData.projectDistribution, tm.getColors())
+      reinitCharts(filteredDailyTokens(), appData.projectDistribution, tm.getColors())
       renderDonutLegend()
     })
   })
@@ -266,7 +390,7 @@ function setupThemeControls() {
     try {
       await tm.loadFromFile(file)
       markActiveTheme('custom')
-      reinitCharts(appData.dailyTokens, appData.projectDistribution, tm.getColors())
+      reinitCharts(filteredDailyTokens(), appData.projectDistribution, tm.getColors())
       renderDonutLegend()
       toast(`✓ Theme "${tm.getCurrent().name}" applied`)
     } catch (err) {
@@ -288,7 +412,7 @@ function startLiveUpdates() {
         renderMetrics()
         renderTable()
         renderDonutLegend()
-        updateLineChart(appData.dailyTokens, tm.getColors())
+        updateLineChart(filteredDailyTokens(), tm.getColors())
         updateDonutChart(appData.projectDistribution, tm.getColors())
       } catch { /* stay on current data */ }
     }, 30_000)
@@ -297,7 +421,7 @@ function startLiveUpdates() {
     liveTimer = setInterval(() => {
       liveUpdate(appData)
       updateMetricValues()
-      updateLineChart(appData.dailyTokens, tm.getColors())
+      updateLineChart(filteredDailyTokens(), tm.getColors())
       updateDonutChart(appData.projectDistribution, tm.getColors())
       renderDonutLegend()
     }, 5_000)
@@ -313,7 +437,7 @@ function renderAll() {
   const lc = document.getElementById('line-chart')
   const dc = document.getElementById('donut-chart')
   const c  = tm.getColors()
-  if (lc) initLineChart(lc, appData.dailyTokens, c)
+  if (lc) initLineChart(lc, filteredDailyTokens(), c)
   if (dc) initDonutChart(dc, appData.projectDistribution, c)
 }
 
@@ -361,8 +485,12 @@ async function init() {
   setupThemeControls()
   setupGuideModal()
 
+  updateChartMeta(activePreset)
   renderAll()
   startLiveUpdates()
+
+  // Ensure lamp indicator is correct after full render
+  setTimeout(() => moveLampIndicator(activePreset), 50)
 }
 
 document.addEventListener('DOMContentLoaded', init)

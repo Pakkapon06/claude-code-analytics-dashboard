@@ -17,6 +17,18 @@ function fmt(n) {
   return String(n)
 }
 
+function formatLabel(dateStr) {
+  if (dateStr.includes('T')) {
+    // Hourly: "YYYY-MM-DDTHH" → "12 AM", "1 PM" etc.
+    const h = parseInt(dateStr.split('T')[1], 10)
+    const ampm = h >= 12 ? 'PM' : 'AM'
+    return `${h % 12 || 12}${ampm}`
+  }
+  // Daily: parse as local date to avoid UTC-offset off-by-one
+  const [y, m, d] = dateStr.split('-').map(Number)
+  return new Date(y, m - 1, d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+}
+
 export function initLineChart(canvas, dailyData, colors) {
   const ctx     = canvas.getContext('2d')
   const accent  = colors.chartColors?.[0] || '#f97316'
@@ -24,10 +36,7 @@ export function initLineChart(canvas, dailyData, colors) {
   const text    = colors.chartText  || '#71717a'
   const tooltip = colors.bgCard     || '#18181b'
 
-  const labels = dailyData.map(d => {
-    const dt = new Date(d.date)
-    return dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
-  })
+  const labels = dailyData.map(d => formatLabel(d.date))
   const values = dailyData.map(d => d.tokens)
 
   if (lineChart) { lineChart.destroy(); lineChart = null }
@@ -84,11 +93,12 @@ export function initLineChart(canvas, dailyData, colors) {
   return lineChart
 }
 
-export function updateLineChart(dailyData, colors) {
+export function updateLineChart(data, colors) {
   if (!lineChart) return
   const accent = colors.chartColors?.[0] || '#f97316'
   const ctx    = lineChart.canvas.getContext('2d')
-  lineChart.data.datasets[0].data            = dailyData.map(d => d.tokens)
+  lineChart.data.labels                      = data.map(d => formatLabel(d.date))
+  lineChart.data.datasets[0].data            = data.map(d => d.tokens)
   lineChart.data.datasets[0].borderColor     = accent
   lineChart.data.datasets[0].backgroundColor = gradient(ctx, accent)
   lineChart.update('none')

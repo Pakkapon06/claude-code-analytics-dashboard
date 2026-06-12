@@ -90,25 +90,47 @@
   <main class="mx-auto max-w-[1400px] px-4 py-5 space-y-5">
 
     <!-- Date Range + Refresh -->
-    <div class="flex flex-wrap items-center gap-3">
-      <div class="flex items-center gap-2 flex-1 min-w-[120px]">
-        <label class="flex items-center gap-1 text-xs font-medium shrink-0" style="color:var(--color-text-secondary);">
-          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke-width="1.6" stroke="currentColor" class="hi" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5"/></svg>
-          From
-        </label>
-        <input id="date-from" type="date"
-               class="hero-input flex-1 min-w-0 px-3 py-1.5 text-xs">
+    <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+
+      <!-- Time range presets (lamp style) -->
+      <div class="trw-outer">
+        <div class="trw-bar" id="time-range-bar">
+          <div class="trw-indicator" id="time-range-indicator"></div>
+          <button class="time-preset trw-btn" data-range="today">Today</button>
+          <button class="time-preset trw-btn" data-range="yesterday">Yesterday</button>
+          <button class="time-preset trw-btn" data-range="7d">7 Days</button>
+          <button class="time-preset trw-btn" data-range="1m">1 Month</button>
+          <button class="time-preset trw-btn hidden sm:block" data-range="3m">3 Months</button>
+          <button class="time-preset trw-btn" data-range="all">All Time</button>
+        </div>
       </div>
-      <div class="flex items-center gap-2 flex-1 min-w-[120px]">
-        <label class="text-xs font-medium shrink-0" style="color:var(--color-text-secondary);">To</label>
-        <input id="date-to" type="date"
-               class="hero-input flex-1 min-w-0 px-3 py-1.5 text-xs">
+
+      <!-- Custom date pickers + refresh -->
+      <div class="flex items-center gap-2 sm:ml-auto flex-wrap">
+        <!-- From picker trigger -->
+        <button id="dp-from-trigger" type="button"
+                class="hero-btn hero-btn-bordered px-3 py-1.5 text-xs font-medium gap-2">
+          <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="none" viewBox="0 0 24 24" stroke-width="1.7" stroke="currentColor" class="hi" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5"/></svg>
+          <span id="dp-from-label">—</span>
+          <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor" class="hi" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/></svg>
+        </button>
+
+        <span class="text-xs font-medium" style="color:var(--color-text-muted);">→</span>
+
+        <!-- To picker trigger -->
+        <button id="dp-to-trigger" type="button"
+                class="hero-btn hero-btn-bordered px-3 py-1.5 text-xs font-medium gap-2">
+          <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="none" viewBox="0 0 24 24" stroke-width="1.7" stroke="currentColor" class="hi" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5"/></svg>
+          <span id="dp-to-label">—</span>
+          <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor" class="hi" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/></svg>
+        </button>
+
+        <button id="refresh-btn"
+                class="hero-btn hero-btn-primary px-4 py-2 text-xs font-semibold shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke-width="1.7" stroke="currentColor" class="hi" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>
+          Refresh
+        </button>
       </div>
-      <button id="refresh-btn"
-              class="hero-btn hero-btn-primary px-4 py-2 text-xs font-semibold shrink-0">
-        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke-width="1.7" stroke="currentColor" class="hi" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>
-        Refresh
-      </button>
     </div>
 
     <!-- Metric Cards -->
@@ -119,8 +141,8 @@
       <div class="hero-card lg:col-span-2 p-4">
         <div class="flex items-start justify-between mb-4">
           <div>
-            <h2 class="text-sm font-semibold" style="color:var(--color-text-primary);">Token Usage Over Time</h2>
-            <p class="text-xs mt-0.5" style="color:var(--color-text-secondary);">Daily consumption · last 30 days</p>
+            <h2 id="chart-title" class="text-sm font-semibold" style="color:var(--color-text-primary);">Token Usage Over Time</h2>
+            <p id="chart-subtitle" class="text-xs mt-0.5" style="color:var(--color-text-secondary);">Daily consumption · last 30 days</p>
           </div>
           <span class="text-xs px-2 py-0.5 rounded-full font-medium shrink-0"
                 style="background:var(--color-bg-secondary);color:var(--color-accent);">Daily</span>

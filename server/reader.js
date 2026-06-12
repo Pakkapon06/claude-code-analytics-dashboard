@@ -92,6 +92,8 @@ function loadActiveSessions() {
 }
 
 // ── Parse one .jsonl file into a conversation object ─────────────────────────
+function pad2(n) { return String(n).padStart(2, '0') }
+
 function parseConversation(sessionId, records, folderName) {
   let firstTs = null, lastTs = null
   let model   = null, aiTitle = null, cwd = null
@@ -100,6 +102,8 @@ function parseConversation(sessionId, records, folderName) {
 
   // daily breakdown: { 'YYYY-MM-DD': { tokens, input, output } }
   const dailyBreakdown = {}
+  // hourly breakdown (local time): { 'YYYY-MM-DDTHH': { tokens } }
+  const hourlyBreakdown = {}
 
   for (const r of records) {
     const ts = r.timestamp
@@ -125,13 +129,18 @@ function parseConversation(sessionId, records, folderName) {
       totalCacheWrite+= cWrt
       if (!model) model = r.message?.model
 
-      // Attribute to the day this message was produced
+      // Attribute to the day and hour this message was produced (local time)
       if (ts) {
-        const day = ts.slice(0, 10)  // 'YYYY-MM-DD'
+        const dt  = new Date(ts)
+        const day = `${dt.getFullYear()}-${pad2(dt.getMonth()+1)}-${pad2(dt.getDate())}`
         if (!dailyBreakdown[day]) dailyBreakdown[day] = { tokens: 0, input: 0, output: 0 }
         dailyBreakdown[day].tokens += inp + out + cRead
         dailyBreakdown[day].input  += inp + cRead
         dailyBreakdown[day].output += out
+
+        const hourKey = `${day}T${pad2(dt.getHours())}`
+        if (!hourlyBreakdown[hourKey]) hourlyBreakdown[hourKey] = { tokens: 0 }
+        hourlyBreakdown[hourKey].tokens += inp + out + cRead
       }
     }
 
@@ -159,7 +168,8 @@ function parseConversation(sessionId, records, folderName) {
     state:         stateOf(lastMs),
     status:        'success',   // overridden below for running sessions
     cwd:           cwd || '',
-    dailyBreakdown
+    dailyBreakdown,
+    hourlyBreakdown
   }
 }
 
@@ -220,6 +230,31 @@ export async function loadClaudeData() {
 
   const dailyTokens = Object.values(dailyMap)
 
+  // ── Build hourly token timeline for today and yesterday ─────────────────────
+  const todayISO = `${now.getFullYear()}-${pad2(now.getMonth()+1)}-${pad2(now.getDate())}`
+  const yest = new Date(now); yest.setDate(yest.getDate() - 1)
+  const yesterdayISO = `${yest.getFullYear()}-${pad2(yest.getMonth()+1)}-${pad2(yest.getDate())}`
+
+  const todayHourlyMap = {}, yesterdayHourlyMap = {}
+  for (let h = 0; h < 24; h++) {
+    const hStr = pad2(h)
+    todayHourlyMap[`${todayISO}T${hStr}`]     = { date: `${todayISO}T${hStr}`,     tokens: 0, conversations: 0 }
+    yesterdayHourlyMap[`${yesterdayISO}T${hStr}`] = { date: `${yesterdayISO}T${hStr}`, tokens: 0, conversations: 0 }
+  }
+  for (const conv of conversations) {
+    for (const [hourKey, bd] of Object.entries(conv.hourlyBreakdown || {})) {
+      if (hourKey in todayHourlyMap) {
+        todayHourlyMap[hourKey].tokens        += bd.tokens
+        todayHourlyMap[hourKey].conversations += 1
+      } else if (hourKey in yesterdayHourlyMap) {
+        yesterdayHourlyMap[hourKey].tokens        += bd.tokens
+        yesterdayHourlyMap[hourKey].conversations += 1
+      }
+    }
+  }
+  const todayHourly     = Object.values(todayHourlyMap)
+  const yesterdayHourly = Object.values(yesterdayHourlyMap)
+
   // ── Project distribution (tokens by project) ────────────────────────────────
   const projectDistribution = {}
   for (const c of conversations) {
@@ -246,6 +281,8 @@ export async function loadClaudeData() {
     metrics,
     conversations,
     dailyTokens,
+    todayHourly,
+    yesterdayHourly,
     projectDistribution
   }
 }

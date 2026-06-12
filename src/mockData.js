@@ -1,3 +1,7 @@
+function localDateISO(d) {
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`
+}
+
 const PROJECTS = ['templates', 'app', 'sdk', 'api', 'dashboard', 'cli', 'web']
 const MODELS   = ['claude-sonnet-4-6', 'claude-opus-4-8', 'claude-haiku-4-5']
 const STATUSES = ['success', 'running', 'paused', 'error']
@@ -26,6 +30,21 @@ function stateOf(lastMs) {
   if (ago < 3_600_000)  return 'active'
   if (ago < 86_400_000) return 'recent'
   return 'inactive'
+}
+
+export function generateHourlyTokens(dateISO, maxHour = 23) {
+  const out = []
+  for (let h = 0; h <= maxHour; h++) {
+    const isWork = h >= 8 && h <= 20
+    const base     = isWork ? 5_000  : 600
+    const variance = isWork ? 18_000 : 2_400
+    out.push({
+      date:          `${dateISO}T${String(h).padStart(2, '0')}`,
+      tokens:        rnd(base, base + variance),
+      conversations: rnd(0, isWork ? 3 : 1)
+    })
+  }
+  return out
 }
 
 export function generateDailyTokens(days = 30) {
@@ -74,6 +93,13 @@ export function generateMockData() {
   const conversations = generateConversations(25)
   const dailyTokens   = generateDailyTokens(30)
 
+  const now           = new Date()
+  const todayISO      = localDateISO(now)
+  const yest          = new Date(now); yest.setDate(yest.getDate() - 1)
+  const yesterdayISO  = localDateISO(yest)
+  const todayHourly     = generateHourlyTokens(todayISO, now.getHours())
+  const yesterdayHourly = generateHourlyTokens(yesterdayISO, 23)
+
   const totalTokens        = dailyTokens.reduce((s, d) => s + d.tokens, 0)
   const totalConversations = dailyTokens.reduce((s, d) => s + d.conversations, 0)
 
@@ -94,6 +120,8 @@ export function generateMockData() {
     },
     conversations,
     dailyTokens,
+    todayHourly,
+    yesterdayHourly,
     projectDistribution: calcProjectDistribution(conversations)
   }
 }
