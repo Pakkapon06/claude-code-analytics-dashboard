@@ -4,11 +4,14 @@ A **local-first** analytics dashboard for [Claude Code](https://claude.com/claud
 
 > 🔒 **100% local.** Your data never leaves your computer. The file reading happens inside the local Vite dev server and is served only over `localhost`. Nothing is uploaded, logged externally, or sent to any third party.
 
+![Claude Code Analytics Dashboard](docs/screenshots/dashboard.png)
+
 ---
 
 ## Table of contents
 
 - [Features](#features)
+- [Screenshots](#-screenshots)
 - [How it works](#how-it-works)
 - [Requirements](#requirements)
 - [Quick start](#quick-start)
@@ -32,6 +35,18 @@ A **local-first** analytics dashboard for [Claude Code](https://claude.com/claud
 - **🗂️ Conversation table** — every session with model, message count, tokens, last activity, state, and live/running status. Filter by state.
 - **🎨 Themes** — built-in Dark, Light, and Dracula themes via a dropdown, plus upload-your-own JSON themes.
 - **🔄 Auto-refresh** — real data re-reads every 30 seconds so the dashboard stays current while you work.
+
+## 📸 Screenshots
+
+| | |
+| :---: | :---: |
+| ![Plan usage widget](docs/screenshots/plan-usage.png) | ![Token usage chart and project distribution](docs/screenshots/charts.png) |
+| **Plan usage** — tokens used per 5h / 24h / 7d / 30d window with a live reset countdown. | **Usage over time** — selectable time ranges plus per-project distribution. |
+| ![Metric detail overlay](docs/screenshots/metric-detail.png) | ![Theme dropdown](docs/screenshots/themes.png) |
+| **Metric detail** — click any card for a breakdown overlay. | **Themes** — Dark / Light / Dracula dropdown + custom JSON themes. |
+
+<p align="center"><img src="docs/screenshots/mobile.png" alt="Dashboard on a phone" width="280"></p>
+<p align="center"><em>Responsive layout — reachable from your phone over Wi-Fi (see <a href="#-open-it-on-your-phone-same-wi-fi">mobile setup</a>).</em></p>
 
 ## How it works
 
