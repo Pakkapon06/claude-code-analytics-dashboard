@@ -1,8 +1,9 @@
 import darkOrange from './themes/dark-orange.json'
 import darkBlue   from './themes/dark-blue.json'
 import light      from './themes/light.json'
+import glass      from './themes/glass.json'
 
-const BUILT_IN = { 'dark-orange': darkOrange, 'dark-blue': darkBlue, 'light': light }
+const BUILT_IN = { 'dark-orange': darkOrange, 'dark-blue': darkBlue, 'light': light, 'glass': glass }
 const KEY_ID     = 'cad-theme-id'
 const KEY_CUSTOM = 'cad-theme-custom'
 
@@ -36,12 +37,18 @@ export class ThemeManager {
     return colors.chartColors || []
   }
 
+  _applyBodyClass() {
+    // The iOS Liquid Glass theme needs a body hook for its glassmorphism CSS
+    document.body.classList.toggle('theme-glass', this.currentId === 'glass')
+  }
+
   setTheme(id) {
     const theme = this.themes[id]
     if (!theme) return []
     this.currentId = id
     localStorage.setItem(KEY_ID, id)
     if (id !== 'custom') localStorage.removeItem(KEY_CUSTOM)
+    this._applyBodyClass()
     return this._applyColors(theme.colors)
   }
 
@@ -54,6 +61,7 @@ export class ThemeManager {
           const theme = JSON.parse(raw)
           this.themes['custom'] = theme
           this.currentId = 'custom'
+          this._applyBodyClass()
           return this._applyColors(theme.colors)
         } catch { /* fall through */ }
       }
@@ -75,6 +83,7 @@ export class ThemeManager {
           this.currentId = 'custom'
           localStorage.setItem(KEY_ID, 'custom')
           localStorage.setItem(KEY_CUSTOM, JSON.stringify(theme))
+          this._applyBodyClass()
           resolve(this._applyColors(theme.colors))
         } catch (err) { reject(err) }
       }

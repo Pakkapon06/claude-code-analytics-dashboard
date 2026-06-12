@@ -10,7 +10,9 @@
     "preview": "vite preview --host"
   },
   "dependencies": {
-    "chart.js": "^4.4.4"
+    "@fontsource-variable/inter": "^5.2.8",
+    "chart.js": "^4.4.4",
+    "heroicons": "^2.2.0"
   },
   "devDependencies": {
     "autoprefixer": "^10.4.20",

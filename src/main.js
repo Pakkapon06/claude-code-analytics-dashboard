@@ -1,6 +1,8 @@
+import '@fontsource-variable/inter'
 import * as DS from './dataSource.js'
 import { liveUpdate } from './mockData.js'
 import { ThemeManager } from './themeManager.js'
+import { icon } from './icons.js'
 import { initLineChart, initDonutChart, updateLineChart, updateDonutChart, reinitCharts } from './charts.js'
 
 const { fetchData, refreshData, SOURCE_REAL, SOURCE_MOCK } = DS
@@ -71,12 +73,12 @@ function updateSourceBanner() {
 
 // ── Metric cards ──────────────────────────────────────────────────────────────
 const METRICS = [
-  { key: 'totalConversations', label: 'Total Conversations', icon: '💬', fmt: fmtNum },
-  { key: 'sessionsThisMonth',  label: 'Sessions · Month',    icon: '📅', fmt: fmtNum },
-  { key: 'sessionsThisWeek',   label: 'Sessions · Week',     icon: '📆', fmt: fmtNum },
-  { key: 'totalTokens',        label: 'Total Tokens',        icon: '🔤', fmt: fmtTokens },
-  { key: 'projects',           label: 'Projects',            icon: '📁', fmt: n => String(n) },
-  { key: 'storageUsed',        label: 'Storage Used',        icon: '💾', fmt: n => `${n} MB` }
+  { key: 'totalConversations', label: 'Total Conversations', icon: 'chat-bubble-left-right', fmt: fmtNum },
+  { key: 'sessionsThisMonth',  label: 'Sessions · Month',    icon: 'calendar-days',          fmt: fmtNum },
+  { key: 'sessionsThisWeek',   label: 'Sessions · Week',     icon: 'calendar',               fmt: fmtNum },
+  { key: 'totalTokens',        label: 'Total Tokens',        icon: 'language',               fmt: fmtTokens },
+  { key: 'projects',           label: 'Projects',            icon: 'folder',                 fmt: n => String(n) },
+  { key: 'storageUsed',        label: 'Storage Used',        icon: 'circle-stack',           fmt: n => `${n} MB` }
 ]
 
 function renderMetrics() {
@@ -91,7 +93,7 @@ function renderMetrics() {
             ${m.fmt(appData.metrics[m.key])}
           </p>
         </div>
-        <span class="text-lg shrink-0">${m.icon}</span>
+        <span class="metric-icon">${icon(m.icon, { size: 19 })}</span>
       </div>
     </div>
   `).join('')
@@ -225,20 +227,18 @@ function setupDateFilter() {
   if (toEl)   toEl.value   = now.toISOString().slice(0, 10)
   if (fromEl) fromEl.value = from.toISOString().slice(0, 10)
 
+  const refreshLabel = () => `${icon('arrow-path', { size: 15 })} Refresh`
+
   document.getElementById('refresh-btn')?.addEventListener('click', async () => {
     const f = fromEl?.value, t = toEl?.value
     if (f && t && f > t) { toast('⚠️ "From" must be before "To"'); return }
 
-    document.getElementById('refresh-btn').textContent = '⏳ Refreshing…'
+    const btn = document.getElementById('refresh-btn')
+    btn.innerHTML = `${icon('arrow-path', { size: 15, cls: 'spin' })} Refreshing…`
     appData = await refreshData(appData)
     renderAll()
     updateSourceBanner()
-    document.getElementById('refresh-btn').innerHTML = `
-      <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" viewBox="0 0 16 16">
-        <path fill-rule="evenodd" d="M8 3a5 5 0 1 0 4.546 2.914.5.5 0 0 1 .908-.417A6 6 0 1 1 8 2v1z"/>
-        <path d="M8 4.466V.534a.25.25 0 0 1 .41-.192l2.36 1.966c.12.1.12.284 0 .384L8.41 4.658A.25.25 0 0 1 8 4.466z"/>
-      </svg>
-      Refresh`
+    btn.innerHTML = refreshLabel()
     toast(DS.source === SOURCE_REAL ? '✓ Data refreshed from ~/.claude' : '✓ Mock data regenerated')
   })
 }
