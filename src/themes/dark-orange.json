@@ -1,0 +1,25 @@
+{
+  "name": "Dark Orange",
+  "id": "dark-orange",
+  "colors": {
+    "bgPrimary":    "#09090b",
+    "bgSecondary":  "#111113",
+    "bgCard":       "#18181b",
+    "bgCardHover":  "#27272a",
+    "textPrimary":  "#fafafa",
+    "textSecondary":"#a1a1aa",
+    "textMuted":    "#52525b",
+    "accent":       "#f97316",
+    "accentHover":  "#ea580c",
+    "accentLight":  "#fed7aa",
+    "border":       "#27272a",
+    "borderAccent": "#f97316",
+    "success":      "#22c55e",
+    "warning":      "#eab308",
+    "danger":       "#ef4444",
+    "info":         "#3b82f6",
+    "chartColors":  ["#f97316","#3b82f6","#a855f7","#22c55e","#ec4899","#eab308","#06b6d4","#ef4444"],
+    "chartGrid":    "#27272a",
+    "chartText":    "#71717a"
+  }
+}

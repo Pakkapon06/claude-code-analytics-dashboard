@@ -1,0 +1,24 @@
+{
+  "name": "iOS Liquid Glass",
+  "colors": {
+    "bgPrimary":    "#0a0e1a",
+    "bgSecondary":  "#121a30",
+    "bgCard":       "#1b2440",
+    "bgCardHover":  "#28335a",
+    "textPrimary":  "#ffffff",
+    "textSecondary":"#d9e0f2",
+    "textMuted":    "#9aa6c6",
+    "accent":       "#0a84ff",
+    "accentHover":  "#0060df",
+    "accentLight":  "#bcd9ff",
+    "border":       "#3a466a",
+    "borderAccent": "#0a84ff",
+    "success":      "#30d158",
+    "warning":      "#ffd60a",
+    "danger":       "#ff453a",
+    "info":         "#64d2ff",
+    "chartColors":  ["#0a84ff", "#bf5af2", "#ff375f", "#30d158", "#ffd60a", "#64d2ff", "#ff9f0a", "#5e5ce6"],
+    "chartGrid":    "rgba(154,166,198,0.18)",
+    "chartText":    "#9aa6c6"
+  }
+}

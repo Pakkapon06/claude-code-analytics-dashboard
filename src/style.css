@@ -1,0 +1,368 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ══════════════════════════════════════════════════════════════════════════
+   Claude Analytics Dashboard — Hero UI design language + Inter + Liquid Glass
+   ────────────────────────────────────────────────────────────────────────
+   • Component look reproduces Hero UI (radii, shadows, focus rings, motion)
+   • Typography: Inter Variable (self-hosted, imported in main.js)
+   • Theming still driven by CSS custom properties (see themeManager.js)
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── CSS variable defaults (dark-orange theme) ────────────────────────────── */
+:root {
+  --color-bg-primary:    #09090b;
+  --color-bg-secondary:  #111113;
+  --color-bg-card:       #18181b;
+  --color-bg-card-hover: #27272a;
+  --color-text-primary:  #fafafa;
+  --color-text-secondary:#a1a1aa;
+  --color-text-muted:    #52525b;
+  --color-accent:        #f97316;
+  --color-accent-hover:  #ea580c;
+  --color-accent-light:  #fed7aa;
+  --color-border:        #27272a;
+  --color-border-accent: #f97316;
+  --color-success:       #22c55e;
+  --color-warning:       #eab308;
+  --color-danger:        #ef4444;
+  --color-info:          #3b82f6;
+
+  /* Hero UI design tokens */
+  --radius-small:  8px;
+  --radius-medium: 12px;
+  --radius-large:  14px;
+  --hero-shadow-sm: 0px 0px 5px 0px rgb(0 0 0 / 0.02), 0px 2px 10px 0px rgb(0 0 0 / 0.06), inset 0px 0px 1px 0px rgb(0 0 0 / 0.15);
+  --hero-shadow-md: 0px 0px 15px 0px rgb(0 0 0 / 0.03), 0px 2px 30px 0px rgb(0 0 0 / 0.08), inset 0px 0px 1px 0px rgb(0 0 0 / 0.15);
+  --hero-shadow-lg: 0px 0px 30px 0px rgb(0 0 0 / 0.04), 0px 30px 60px 0px rgb(0 0 0 / 0.12), inset 0px 0px 1px 0px rgb(0 0 0 / 0.15);
+  --hero-ease: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ── Base ─────────────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  background: var(--color-bg-primary);
+  color: var(--color-text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  letter-spacing: -0.011em;
+  min-height: 100dvh;
+}
+
+/* Smooth theme transitions */
+body, header, .hi, canvas { transition: background-color 0.3s var(--hero-ease), border-color 0.3s var(--hero-ease), color 0.2s var(--hero-ease); }
+
+/* Heroicons sizing helper */
+.hi { display: inline-block; vertical-align: middle; flex-shrink: 0; }
+
+/* ── Scrollbar ────────────────────────────────────────────────────────────── */
+::-webkit-scrollbar       { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: var(--color-text-muted); }
+
+/* ── Date inputs ──────────────────────────────────────────────────────────── */
+input[type="date"] { color-scheme: dark; }
+input[type="date"]::-webkit-calendar-picker-indicator { opacity: 0.5; cursor: pointer; filter: invert(0.6); }
+
+/* ══ Hero UI — Card ════════════════════════════════════════════════════════ */
+.hero-card {
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-large);
+  box-shadow: var(--hero-shadow-md);
+  transition: transform 0.25s var(--hero-ease), border-color 0.25s var(--hero-ease),
+              box-shadow 0.25s var(--hero-ease), background 0.3s var(--hero-ease);
+}
+
+/* ══ Hero UI — Metric card ═════════════════════════════════════════════════ */
+.metric-card {
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-large);
+  box-shadow: var(--hero-shadow-sm);
+  padding: 16px;
+  cursor: default;
+  transition: transform 0.25s var(--hero-ease), border-color 0.25s var(--hero-ease),
+              box-shadow 0.25s var(--hero-ease), background 0.3s var(--hero-ease);
+}
+.metric-card:hover {
+  border-color: var(--color-border-accent);
+  transform: translateY(-2px);
+  box-shadow: var(--hero-shadow-md);
+}
+.metric-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 14%, transparent);
+}
+
+/* ══ Hero UI — Buttons ═════════════════════════════════════════════════════ */
+.hero-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 500;
+  line-height: 1;
+  border-radius: var(--radius-medium);
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.15s var(--hero-ease), background 0.2s var(--hero-ease),
+              opacity 0.2s var(--hero-ease), border-color 0.2s var(--hero-ease), color 0.2s var(--hero-ease);
+}
+.hero-btn:active { transform: scale(0.96); }
+
+/* Solid primary (accent) */
+.hero-btn-primary {
+  background: var(--color-accent);
+  color: #fff;
+  box-shadow: var(--hero-shadow-sm);
+}
+.hero-btn-primary:hover { opacity: 0.88; }
+
+/* Bordered / ghost */
+.hero-btn-bordered {
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-secondary);
+}
+.hero-btn-bordered:hover { border-color: var(--color-accent); color: var(--color-accent); }
+
+/* Focus ring (keyboard only) — Hero UI style */
+.hero-btn:focus-visible,
+.hero-input:focus-visible,
+.filter-tab:focus-visible,
+.theme-btn:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* ══ Hero UI — Inputs ══════════════════════════════════════════════════════ */
+.hero-input {
+  background: var(--color-bg-card);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-medium);
+  color: var(--color-text-primary);
+  transition: border-color 0.2s var(--hero-ease), background 0.2s var(--hero-ease);
+}
+.hero-input:hover  { border-color: var(--color-text-muted); }
+.hero-input:focus  { outline: none; border-color: var(--color-accent); }
+
+/* ══ Hero UI — Tabs (segmented) ════════════════════════════════════════════ */
+.tab-group {
+  display: inline-flex;
+  gap: 2px;
+  padding: 4px;
+  border-radius: var(--radius-medium);
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+}
+.filter-tab {
+  position: relative;
+  color: var(--color-text-secondary);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  line-height: 1;
+  border-radius: var(--radius-small);
+  transition: color 0.2s var(--hero-ease), background 0.25s var(--hero-ease), box-shadow 0.25s var(--hero-ease);
+}
+.filter-tab:hover { color: var(--color-text-primary); }
+.filter-tab.active-tab {
+  background: var(--color-accent);
+  color: #fff;
+  box-shadow: var(--hero-shadow-sm);
+}
+
+/* ══ Hero UI — Theme switch buttons ════════════════════════════════════════ */
+.theme-btn {
+  color: var(--color-text-secondary);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  border-radius: var(--radius-small);
+  transition: color 0.2s var(--hero-ease), background 0.25s var(--hero-ease), box-shadow 0.25s var(--hero-ease);
+}
+.theme-btn:hover { color: var(--color-text-primary); }
+.theme-btn.active-theme {
+  background: var(--color-accent);
+  color: #fff;
+  box-shadow: var(--hero-shadow-sm);
+}
+
+/* ══ Hero UI — Chip / Badge ════════════════════════════════════════════════ */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 9999px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  line-height: 1.4;
+}
+
+/* ── Table rows ───────────────────────────────────────────────────────────── */
+#conversations-tbody tr {
+  border-bottom: 1px solid var(--color-border);
+  transition: background-color 0.15s var(--hero-ease);
+}
+#conversations-tbody tr:hover  { background: var(--color-bg-secondary); }
+#conversations-tbody tr:last-child { border-bottom: none; }
+
+/* ══ Animations ════════════════════════════════════════════════════════════ */
+@keyframes flashUpdate {
+  0%   { opacity: 1; }
+  25%  { opacity: 0.35; color: var(--color-accent); }
+  100% { opacity: 1; }
+}
+.value-flash { animation: flashUpdate 0.55s var(--hero-ease); }
+
+@keyframes livePing {
+  0%, 100% { opacity: 1;   transform: scale(1);   }
+  50%      { opacity: 0.3; transform: scale(1.8); }
+}
+.live-ping { animation: livePing 2s var(--hero-ease) infinite; }
+
+@keyframes dotPulse {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.35; }
+}
+.dot-pulse { animation: dotPulse 1.4s var(--hero-ease) infinite; }
+
+.spin { animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── Toast ────────────────────────────────────────────────────────────────── */
+@keyframes toastIn {
+  from { opacity: 0; transform: translateY(10px) scale(0.96); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+#toast {
+  animation: toastIn 0.28s var(--hero-ease);
+  border-radius: var(--radius-medium);
+  box-shadow: var(--hero-shadow-lg);
+}
+#toast.hidden { display: none; }
+
+/* Setup guide modal card */
+.modal-card { border-radius: var(--radius-large); box-shadow: var(--hero-shadow-lg); }
+@keyframes modalIn {
+  from { opacity: 0; transform: translateY(16px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.modal-card { animation: modalIn 0.3s var(--hero-ease); }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   iOS LIQUID GLASS THEME  ·  body.theme-glass
+   Mobile-first glassmorphism. The aurora backdrop + translucency apply on all
+   sizes, but the full "liquid glass" treatment (heavy blur, specular gloss,
+   fluid spring transitions) is tuned for mobile (≤640px) per spec.
+   ══════════════════════════════════════════════════════════════════════════ */
+body.theme-glass {
+  background:
+    radial-gradient(1200px 800px at 15% -10%, rgba(120,119,255,0.45), transparent 60%),
+    radial-gradient(1000px 700px at 110% 10%, rgba(255,94,162,0.40), transparent 55%),
+    radial-gradient(900px 900px at 50% 120%, rgba(56,189,248,0.38), transparent 55%),
+    var(--color-bg-primary);
+  background-attachment: fixed;
+}
+
+/* Frosted, glossy surfaces */
+body.theme-glass .hero-card,
+body.theme-glass .metric-card,
+body.theme-glass header,
+body.theme-glass #source-banner,
+body.theme-glass .tab-group,
+body.theme-glass .hero-btn-bordered,
+body.theme-glass .hero-input,
+body.theme-glass #toast,
+body.theme-glass .modal-card {
+  background: color-mix(in srgb, var(--color-bg-card) 55%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  border-color: color-mix(in srgb, #ffffff 18%, transparent);
+}
+
+body.theme-glass header {
+  background: color-mix(in srgb, var(--color-bg-secondary) 45%, transparent);
+}
+
+/* Glossy specular reflection — top highlight + soft inner glow */
+body.theme-glass .hero-card,
+body.theme-glass .metric-card,
+body.theme-glass .modal-card {
+  position: relative;
+  box-shadow:
+    0 8px 32px rgba(0,0,0,0.28),
+    inset 0 1px 0 rgba(255,255,255,0.30),
+    inset 0 0 0 1px rgba(255,255,255,0.06);
+  overflow: hidden;
+}
+body.theme-glass .hero-card::before,
+body.theme-glass .metric-card::before,
+body.theme-glass .modal-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 45%;
+  background: linear-gradient(180deg, rgba(255,255,255,0.22), rgba(255,255,255,0) 100%);
+  pointer-events: none;
+  border-radius: inherit;
+}
+
+/* Liquid spring motion on interaction */
+body.theme-glass .metric-card { transition: transform 0.45s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.4s var(--hero-ease); }
+body.theme-glass .metric-card:hover { transform: translateY(-4px) scale(1.015); }
+
+body.theme-glass .filter-tab.active-tab,
+body.theme-glass .theme-btn.active-theme {
+  transition: all 0.5s cubic-bezier(0.34,1.56,0.64,1);
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--color-accent) 45%, transparent), inset 0 1px 0 rgba(255,255,255,0.35);
+}
+
+body.theme-glass .hero-btn-primary {
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--color-accent) 40%, transparent), inset 0 1px 0 rgba(255,255,255,0.35);
+}
+
+/* Fluid content reveal when re-rendering tabs / conversations (mobile feel) */
+@keyframes liquidIn {
+  from { opacity: 0; transform: translateY(8px) scale(0.985); filter: blur(6px); }
+  to   { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+}
+body.theme-glass #conversations-tbody tr { animation: liquidIn 0.45s cubic-bezier(0.34,1.4,0.64,1) backwards; }
+body.theme-glass #conversations-tbody tr:nth-child(n+2) { animation-delay: 0.03s; }
+
+/* Mobile: dial the glass up to full "liquid" intensity */
+@media (max-width: 640px) {
+  body.theme-glass .hero-card,
+  body.theme-glass .metric-card,
+  body.theme-glass header,
+  body.theme-glass .tab-group,
+  body.theme-glass .hero-input,
+  body.theme-glass .modal-card {
+    -webkit-backdrop-filter: blur(28px) saturate(200%);
+    backdrop-filter: blur(28px) saturate(200%);
+    background: color-mix(in srgb, var(--color-bg-card) 42%, transparent);
+  }
+  body.theme-glass .metric-card { border-radius: 18px; }
+  body.theme-glass .hero-card   { border-radius: 20px; }
+}
+
+/* ── Mobile adjustments ───────────────────────────────────────────────────── */
+@media (max-width: 640px) {
+  .metric-card { padding: 14px; }
+}

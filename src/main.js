@@ -1,0 +1,357 @@
+import '@fontsource-variable/inter'
+import * as DS from './dataSource.js'
+import { liveUpdate } from './mockData.js'
+import { ThemeManager } from './themeManager.js'
+import { icon } from './icons.js'
+import { initLineChart, initDonutChart, updateLineChart, updateDonutChart, reinitCharts } from './charts.js'
+
+const { fetchData, refreshData, SOURCE_REAL, SOURCE_MOCK } = DS
+
+// ── State ─────────────────────────────────────────────────────────────────────
+let appData       = null
+let currentFilter = 'all'
+const tm          = new ThemeManager()
+let liveTimer     = null
+
+// ── Formatting ────────────────────────────────────────────────────────────────
+function fmtNum(n) {
+  if (n >= 1e9) return (n / 1e9).toFixed(2) + 'B'
+  if (n >= 1e6) return (n / 1e6).toFixed(2) + 'M'
+  if (n >= 1e3) return (n / 1e3).toFixed(1) + 'K'
+  return String(Math.round(n))
+}
+function fmtTokens(n) {
+  if (n >= 1e9) return (n / 1e9).toFixed(2) + 'B'
+  if (n >= 1e6) return (n / 1e6).toFixed(2) + 'M'
+  if (n >= 1e3) return (n / 1e3).toFixed(0) + 'K'
+  return String(n)
+}
+function timeAgo(ts) {
+  const s = Math.floor((Date.now() - ts) / 1000)
+  if (s < 60)  return `${s}s ago`
+  const m = Math.floor(s / 60)
+  if (m < 60)  return `${m}m ago`
+  const h = Math.floor(m / 60)
+  if (h < 24)  return `${h}h ago`
+  return `${Math.floor(h / 24)}d ago`
+}
+
+// ── Toast ─────────────────────────────────────────────────────────────────────
+let toastTimer = null
+function toast(msg, ms = 3200) {
+  const el = document.getElementById('toast')
+  el.textContent = msg
+  el.classList.remove('hidden')
+  clearTimeout(toastTimer)
+  toastTimer = setTimeout(() => el.classList.add('hidden'), ms)
+}
+
+// ── Data source banner ────────────────────────────────────────────────────────
+function updateSourceBanner() {
+  const banner  = document.getElementById('source-banner')
+  const real    = document.getElementById('source-real')
+  const mock    = document.getElementById('source-mock')
+  const mockDir = document.getElementById('mock-dir-hint')
+  const infoEl  = document.getElementById('source-info')
+
+  if (!banner) return
+
+  if (DS.source === SOURCE_REAL) {
+    banner.style.display = 'flex'
+    real.classList.remove('hidden')
+    mock.classList.add('hidden')
+    if (infoEl) infoEl.textContent = DS.claudeDir || '~/.claude'
+  } else {
+    banner.style.display = 'flex'
+    real.classList.add('hidden')
+    mock.classList.remove('hidden')
+    if (mockDir) mockDir.textContent = DS.lastError
+      ? `Error: ${DS.lastError}`
+      : 'Could not reach /api/claude-data'
+  }
+}
+
+// ── Metric cards ──────────────────────────────────────────────────────────────
+const METRICS = [
+  { key: 'totalConversations', label: 'Total Conversations', icon: 'chat-bubble-left-right', fmt: fmtNum },
+  { key: 'sessionsThisMonth',  label: 'Sessions · Month',    icon: 'calendar-days',          fmt: fmtNum },
+  { key: 'sessionsThisWeek',   label: 'Sessions · Week',     icon: 'calendar',               fmt: fmtNum },
+  { key: 'totalTokens',        label: 'Total Tokens',        icon: 'language',               fmt: fmtTokens },
+  { key: 'projects',           label: 'Projects',            icon: 'folder',                 fmt: n => String(n) },
+  { key: 'storageUsed',        label: 'Storage Used',        icon: 'circle-stack',           fmt: n => `${n} MB` }
+]
+
+function renderMetrics() {
+  const grid = document.getElementById('metrics-grid')
+  if (!grid) return
+  grid.innerHTML = METRICS.map(m => `
+    <div class="metric-card" data-mkey="${m.key}">
+      <div class="flex items-start justify-between gap-2">
+        <div class="min-w-0 flex-1">
+          <p class="text-xs leading-none truncate" style="color:var(--color-text-secondary);">${m.label}</p>
+          <p class="metric-val text-xl font-bold mt-2 leading-none tabular-nums" style="color:var(--color-text-primary);">
+            ${m.fmt(appData.metrics[m.key])}
+          </p>
+        </div>
+        <span class="metric-icon">${icon(m.icon, { size: 19 })}</span>
+      </div>
+    </div>
+  `).join('')
+}
+
+function updateMetricValues() {
+  METRICS.forEach(m => {
+    const el = document.querySelector(`[data-mkey="${m.key}"] .metric-val`)
+    if (!el) return
+    const next = m.fmt(appData.metrics[m.key])
+    if (el.textContent.trim() !== next) {
+      el.textContent = next
+      el.classList.remove('value-flash')
+      void el.offsetWidth
+      el.classList.add('value-flash')
+    }
+  })
+}
+
+// ── Donut legend ──────────────────────────────────────────────────────────────
+function renderDonutLegend() {
+  const el = document.getElementById('donut-legend')
+  if (!el) return
+  const dist  = appData.projectDistribution
+  const total = Object.values(dist).reduce((a, b) => a + b, 0)
+  const cc    = tm.getChartColors()
+  el.innerHTML = Object.entries(dist)
+    .sort((a, b) => b[1] - a[1])
+    .map(([name, val], i) => {
+      const pct   = total > 0 ? ((val / total) * 100).toFixed(1) : '0.0'
+      const color = cc[i % cc.length]
+      return `
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <div class="w-2 h-2 rounded-full shrink-0" style="background:${color};"></div>
+            <span class="text-xs truncate capitalize" style="color:var(--color-text-secondary);">${name}</span>
+          </div>
+          <span class="text-xs font-medium tabular-nums shrink-0" style="color:var(--color-text-muted);">${pct}%</span>
+        </div>`
+    }).join('')
+}
+
+// ── Table ─────────────────────────────────────────────────────────────────────
+function stateStyle(state) {
+  switch (state) {
+    case 'active':  return { bg: 'rgba(34,197,94,0.12)',   color: '#22c55e' }
+    case 'recent':  return { bg: 'rgba(59,130,246,0.12)',  color: '#3b82f6' }
+    default:        return { bg: 'rgba(113,113,122,0.12)', color: '#71717a' }
+  }
+}
+function statusStyle(status) {
+  switch (status) {
+    case 'success': return { bg: 'rgba(34,197,94,0.12)',  color: '#22c55e', dot: '#22c55e', label: 'Success', pulse: false }
+    case 'running': return { bg: 'rgba(249,115,22,0.12)', color: '#f97316', dot: '#f97316', label: 'Running', pulse: true  }
+    case 'paused':  return { bg: 'rgba(234,179,8,0.12)',  color: '#eab308', dot: '#eab308', label: 'Paused',  pulse: false }
+    case 'error':   return { bg: 'rgba(239,68,68,0.12)',  color: '#ef4444', dot: '#ef4444', label: 'Error',   pulse: false }
+    default:        return { bg: 'rgba(113,113,122,0.12)',color: '#71717a', dot: '#71717a', label: status,    pulse: false }
+  }
+}
+
+function filteredConvs() {
+  if (currentFilter === 'all') return appData.conversations
+  return appData.conversations.filter(c => c.state === currentFilter)
+}
+
+function renderTable() {
+  const tbody   = document.getElementById('conversations-tbody')
+  const countEl = document.getElementById('table-count')
+  if (!tbody) return
+
+  const convs = filteredConvs()
+  if (countEl) countEl.textContent = `Showing ${convs.length} of ${appData.conversations.length} conversations`
+
+  if (convs.length === 0) {
+    tbody.innerHTML = `
+      <tr><td colspan="8" class="px-4 py-10 text-center text-xs" style="color:var(--color-text-muted);">
+        No conversations match this filter.
+      </td></tr>`
+    return
+  }
+
+  tbody.innerHTML = convs.map(c => {
+    const ss      = stateStyle(c.state)
+    const st      = statusStyle(c.status)
+    const display = c.title || c.project  // prefer AI-generated title
+    const sub     = c.title ? `<span class="block text-[10px] truncate" style="color:var(--color-text-muted);" title="${c.cwd || ''}">${c.project}</span>` : ''
+    return `
+      <tr>
+        <td class="px-4 py-2.5 font-mono text-xs" style="color:var(--color-text-muted);" title="${c.sessionId || ''}">${c.id}</td>
+        <td class="px-4 py-2.5 max-w-[160px]">
+          <span class="font-medium text-xs block truncate capitalize" style="color:var(--color-text-primary);" title="${display}">${display}</span>
+          ${sub}
+        </td>
+        <td class="px-4 py-2.5">
+          <span class="text-xs" style="color:var(--color-text-secondary);">${c.model}</span>
+        </td>
+        <td class="px-4 py-2.5 text-right tabular-nums text-xs" style="color:var(--color-text-secondary);">${c.messages}</td>
+        <td class="px-4 py-2.5 text-right tabular-nums text-xs font-medium" style="color:var(--color-text-primary);">${fmtTokens(c.tokens)}</td>
+        <td class="px-4 py-2.5 whitespace-nowrap text-xs" style="color:var(--color-text-muted);">${timeAgo(c.lastActivity)}</td>
+        <td class="px-4 py-2.5">
+          <span class="badge capitalize" style="background:${ss.bg};color:${ss.color};">${c.state}</span>
+        </td>
+        <td class="px-4 py-2.5">
+          <span class="badge" style="background:${st.bg};color:${st.color};">
+            <span class="inline-block w-1.5 h-1.5 rounded-full${st.pulse ? ' dot-pulse' : ''}" style="background:${st.dot};"></span>
+            ${st.label}
+          </span>
+        </td>
+      </tr>`
+  }).join('')
+}
+
+// ── Filter tabs ───────────────────────────────────────────────────────────────
+function setupFilterTabs() {
+  document.getElementById('filter-tabs')?.addEventListener('click', e => {
+    const btn = e.target.closest('.filter-tab')
+    if (!btn) return
+    document.querySelectorAll('.filter-tab').forEach(b => b.classList.remove('active-tab'))
+    btn.classList.add('active-tab')
+    currentFilter = btn.dataset.filter
+    renderTable()
+  })
+}
+
+// ── Date filter ───────────────────────────────────────────────────────────────
+function setupDateFilter() {
+  const now  = new Date()
+  const from = new Date(now); from.setDate(from.getDate() - 30)
+  const toEl   = document.getElementById('date-to')
+  const fromEl = document.getElementById('date-from')
+  if (toEl)   toEl.value   = now.toISOString().slice(0, 10)
+  if (fromEl) fromEl.value = from.toISOString().slice(0, 10)
+
+  const refreshLabel = () => `${icon('arrow-path', { size: 15 })} Refresh`
+
+  document.getElementById('refresh-btn')?.addEventListener('click', async () => {
+    const f = fromEl?.value, t = toEl?.value
+    if (f && t && f > t) { toast('⚠️ "From" must be before "To"'); return }
+
+    const btn = document.getElementById('refresh-btn')
+    btn.innerHTML = `${icon('arrow-path', { size: 15, cls: 'spin' })} Refreshing…`
+    appData = await refreshData(appData)
+    renderAll()
+    updateSourceBanner()
+    btn.innerHTML = refreshLabel()
+    toast(DS.source === SOURCE_REAL ? '✓ Data refreshed from ~/.claude' : '✓ Mock data regenerated')
+  })
+}
+
+// ── Theme controls ────────────────────────────────────────────────────────────
+function markActiveTheme(id) {
+  document.querySelectorAll('.theme-btn').forEach(b =>
+    b.classList.toggle('active-theme', b.dataset.theme === id)
+  )
+}
+
+function setupThemeControls() {
+  document.querySelectorAll('.theme-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      tm.setTheme(btn.dataset.theme)
+      markActiveTheme(btn.dataset.theme)
+      reinitCharts(appData.dailyTokens, appData.projectDistribution, tm.getColors())
+      renderDonutLegend()
+    })
+  })
+
+  document.getElementById('theme-file-input')?.addEventListener('change', async e => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    try {
+      await tm.loadFromFile(file)
+      markActiveTheme('custom')
+      reinitCharts(appData.dailyTokens, appData.projectDistribution, tm.getColors())
+      renderDonutLegend()
+      toast(`✓ Theme "${tm.getCurrent().name}" applied`)
+    } catch (err) {
+      toast(`✗ ${err.message}`)
+    }
+    e.target.value = ''
+  })
+}
+
+// ── Live / periodic updates ───────────────────────────────────────────────────
+function startLiveUpdates() {
+  clearInterval(liveTimer)
+
+  if (DS.source === SOURCE_REAL) {
+    // Re-fetch real data every 30 seconds
+    liveTimer = setInterval(async () => {
+      try {
+        appData = await fetchData()
+        renderMetrics()
+        renderTable()
+        renderDonutLegend()
+        updateLineChart(appData.dailyTokens, tm.getColors())
+        updateDonutChart(appData.projectDistribution, tm.getColors())
+      } catch { /* stay on current data */ }
+    }, 30_000)
+  } else {
+    // Animate mock data every 5 seconds for the "live" feel
+    liveTimer = setInterval(() => {
+      liveUpdate(appData)
+      updateMetricValues()
+      updateLineChart(appData.dailyTokens, tm.getColors())
+      updateDonutChart(appData.projectDistribution, tm.getColors())
+      renderDonutLegend()
+    }, 5_000)
+  }
+}
+
+// ── Full render ───────────────────────────────────────────────────────────────
+function renderAll() {
+  renderMetrics()
+  renderTable()
+  renderDonutLegend()
+
+  const lc = document.getElementById('line-chart')
+  const dc = document.getElementById('donut-chart')
+  const c  = tm.getColors()
+  if (lc) initLineChart(lc, appData.dailyTokens, c)
+  if (dc) initDonutChart(dc, appData.projectDistribution, c)
+}
+
+// ── Setup guide modal ─────────────────────────────────────────────────────────
+function setupGuideModal() {
+  document.getElementById('setup-guide-btn')?.addEventListener('click', () => {
+    document.getElementById('setup-guide-modal')?.classList.remove('hidden')
+  })
+  document.getElementById('close-guide-btn')?.addEventListener('click', () => {
+    document.getElementById('setup-guide-modal')?.classList.add('hidden')
+  })
+  document.getElementById('setup-guide-modal')?.addEventListener('click', e => {
+    if (e.target === e.currentTarget) e.currentTarget.classList.add('hidden')
+  })
+}
+
+// ── Boot ──────────────────────────────────────────────────────────────────────
+async function init() {
+  // Apply saved theme before rendering anything
+  tm.restoreTheme()
+  markActiveTheme(tm.currentId)
+
+  // Show skeleton state
+  const grid = document.getElementById('metrics-grid')
+  if (grid) grid.innerHTML = '<div class="col-span-full text-xs text-center py-4" style="color:var(--color-text-muted);">Loading data…</div>'
+
+  // Fetch data (real or mock)
+  appData = await fetchData()
+  updateSourceBanner()
+
+  // Wire up UI
+  setupFilterTabs()
+  setupDateFilter()
+  setupThemeControls()
+  setupGuideModal()
+
+  renderAll()
+  startLiveUpdates()
+}
+
+document.addEventListener('DOMContentLoaded', init)
